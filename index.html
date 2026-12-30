@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spice & Street Cafe Menu</title>
+<meta name="claude:search" content="A sample digital cafe menu. Pick dishes, see the total and send the order on WhatsApp. Also a QR menu.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf9;color:#1c1917;font-family:system-ui,sans-serif;padding-bottom:24px}
+main,header{max-width:560px;margin:auto;padding:0 14px}
+header{padding-top:18px}
+h1{margin:0;font-size:24px}
+header p{margin:4px 0;color:#78716c;font-size:14px}
+h2{font-size:17px;margin:22px 0 8px;color:#b45309}
+.item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:12px;margin-bottom:8px}
+.info{flex:1;min-width:0}
+.price{font-weight:700;margin-top:3px;font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;margin-right:6px}
+.non{background:#dc2626}
+button{border:1px solid #f59e0b;background:#fffbeb;color:#b45309;font-weight:700;border-radius:10px;min-width:36px;height:36px;cursor:pointer}
+.qty{display:flex;align-items:center;gap:8px}
+#order{background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:14px;margin-top:22px}
+input{width:100%;padding:11px;margin:8px 0;border:1px solid #d6d3d1;border-radius:10px;font-size:15px}
+#send{display:block;text-align:center;background:#059669;color:#fff;padding:14px;border-radius:12px;font-weight:700;text-decoration:none}
+#msg{color:#dc2626;font-size:14px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="name"></h1>
+  <p>Sample menu · (V) green = veg, red = non-veg</p>
+</header>
+<main>
+  <div id="menu"></div>
+  <section id="order">
+    <strong id="total">Abhi koi item nahi chuna</strong>
+    <input id="table" placeholder="Table number (takeaway ho to likhein: Takeaway)">
+    <a id="send" href="#order" target="_blank" rel="noopener">WhatsApp par order bhejein</a>
+    <p id="msg"></p>
+  </section>
+</main>
+<script>
+// ===== YAHAN APNI DUKAAN KI DETAIL BADLEIN =====
+const SHOP = "Spice & Street Cafe";
+const WHATSAPP = ""; // 91 ke saath, jaise "91XXXXXXXXXX"
+const MENU = {
+  "Starters": [["Paneer Tikka Angara",249],["Crispy Chilli Chicken",279,1],["Hara Bhara Kabab",189]],
+  "Main Course": [["Butter Paneer Masala",269],["Old Delhi Butter Chicken",319,1],["Dal Makhani",219],["Garlic Butter Naan",59]],
+  "Fast Food": [["Steamed Veg Momos (8 pcs)",119],["Tandoori Chicken Momos (8 pcs)",169,1],["Mumbai Vada Pav",69]],
+  "Beverages": [["Masala Kulhad Chai",49],["Thick Cold Coffee",129],["Fresh Mint Lime Soda",79]],
+  "Desserts": [["Hot Gulab Jamun (2 pcs)",89],["Sizzling Brownie with Ice Cream",179]]
+};
+// ===============================================
+const $ = id => document.getElementById(id);
+const items = [], cart = {};
+$("name").textContent = SHOP;
+
+for (const [cat, list] of Object.entries(MENU)) {
+  $("menu").insertAdjacentHTML("beforeend", "<h2>" + cat + "</h2>");
+  for (const [name, price, nonveg] of list) {
+    const i = items.push({name, price}) - 1;
+    $("menu").insertAdjacentHTML("beforeend",
+      `<div class="item"><div class="info"><span class="dot ${nonveg ? "non" : ""}"></span>${name}<div class="price">₹${price}</div></div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Kam karein">−</button><span id="q${i}">0</span><button data-i="${i}" data-d="1" aria-label="Jodein">+</button></div></div>`);
+  }
+}
+
+function update() {
+  let sub = 0;
+  const lines = [];
+  items.forEach((it, i) => {
+    const q = cart[i] || 0;
+    $("q" + i).textContent = q;
+    if (q) { sub += q * it.price; lines.push(q + "x " + it.name + " - ₹" + q * it.price); }
+  });
+  const total = (sub * 1.05).toFixed(2);
+  $("total").textContent = sub ? "Total: ₹" + total + " (5% GST ke saath)" : "Abhi koi item nahi chuna";
+  const text = "New Order - " + SHOP + "\nTable: " + $("table").value.trim() + "\n" + lines.join("\n") + "\nTotal (GST ke saath): ₹" + total;
+  $("send").href = WHATSAPP && sub && $("table").value.trim() ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text) : "#order";
+  $("msg").textContent = "";
+}
+
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  cart[b.dataset.i] = Math.max(0, (cart[b.dataset.i] || 0) + Number(b.dataset.d));
+  update();
+});
+$("table").addEventListener("input", update);
+$("send").addEventListener("click", e => {
+  if ($("send").getAttribute("href") !== "#order") return;
+  e.preventDefault();
+  $("msg").textContent = !WHATSAPP ? "Demo menu: WhatsApp number abhi set nahi hai." : "Pehle item chunein aur table number likhein.";
+});
+update();
+</script>
+</body>
+</html>
