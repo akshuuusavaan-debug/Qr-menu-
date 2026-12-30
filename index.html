@@ -101,10 +101,10 @@
                     </svg>
                     <span class="hidden sm:inline">QR Card</span>
                 </button>
-                <button id="open-admin-btn" type="button" title="Manage Menu"
+                <button id="open-admin-btn" type="button" title="Staff Login / Manage Menu"
                     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                     </svg>
                     <span class="hidden sm:inline">Manage</span>
                 </button>
@@ -272,22 +272,35 @@
     <!-- Admin / Customize Menu Modal -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-cream w-full max-w-2xl rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between">
+            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-2">
                 <div>
-                    <h2 class="font-serif text-xl font-bold text-stone-900">Customize Restaurant & Menu</h2>
-                    <p class="text-xs text-stone-500">All changes are saved automatically in your browser.</p>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-serif text-xl font-bold text-stone-900">Customize Restaurant & Menu</h2>
+                        <span id="role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-900 text-amber-300">
+                            Admin
+                        </span>
+                    </div>
+                    <p id="role-subtitle" class="text-xs text-stone-500">Full access enabled.</p>
                 </div>
-                <button id="close-admin-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button id="logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
+                        Logout
+                    </button>
+                    <button id="close-admin-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="flex-1 overflow-y-auto p-5 space-y-6">
-                <!-- Restaurant Details Section -->
-                <section class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Restaurant Details</h3>
+                <!-- Restaurant Details Section (ADMIN ONLY) -->
+                <section id="admin-settings-section" class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Restaurant Details</h3>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Admin Only</span>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-stone-600 mb-1">Restaurant Name</label>
@@ -316,6 +329,28 @@
                     </div>
                     <button id="save-settings-btn" type="button" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold transition">
                         Save Restaurant Details
+                    </button>
+                </section>
+
+                <!-- Security / Password Settings Section (ADMIN ONLY) -->
+                <section id="admin-security-section" class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Security & Passwords</h3>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Admin Only</span>
+                    </div>
+                    <p class="text-xs text-stone-500">Only Admin can set or change the Admin and Manager passwords.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-stone-600 mb-1">Admin Password (Full Power)</label>
+                            <input id="admin-pass-input" type="password" placeholder="Set Admin password" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-600 mb-1">Manager Password (Menu Edit Only)</label>
+                            <input id="manager-pass-input" type="password" placeholder="Set Manager password" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
+                        </div>
+                    </div>
+                    <button id="save-passwords-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
+                        Update Passwords
                     </button>
                 </section>
 
@@ -364,6 +399,29 @@
                             <label class="block text-xs font-medium text-stone-600 mb-1">Short Description</label>
                             <input id="new-item-desc" type="text" placeholder="Charcoal-grilled cottage cheese marinated in spiced yogurt..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
                         </div>
+                        <div class="sm:col-span-2 bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+                            <label class="flex items-center justify-between gap-2 cursor-pointer">
+                                <div>
+                                    <span class="block text-xs font-bold text-stone-800">Enable Plate Sizes (Small / Medium / Big)</span>
+                                    <span class="block text-[11px] text-stone-500">Manager/Admin can turn sizes ON or OFF for this dish.</span>
+                                </div>
+                                <input id="new-item-sizes-toggle" type="checkbox" class="w-4 h-4 accent-terracotta rounded cursor-pointer">
+                            </label>
+                            <div id="new-item-sizes-fields" class="hidden grid grid-cols-3 gap-2 pt-1">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-stone-600 mb-1">Small (₹)</label>
+                                    <input id="new-item-price-small" type="number" min="1" placeholder="e.g., 160" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs focus:border-terracotta outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-stone-600 mb-1">Medium (₹)</label>
+                                    <input id="new-item-price-medium" type="number" min="1" placeholder="e.g., 260" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs focus:border-terracotta outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-stone-600 mb-1">Big (₹)</label>
+                                    <input id="new-item-price-big" type="number" min="1" placeholder="e.g., 380" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs focus:border-terracotta outline-none">
+                                </div>
+                            </div>
+                        </div>
                         <div class="sm:col-span-2 flex items-center gap-2">
                             <button id="submit-item-btn" type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
                                 + Add Dish to Menu
@@ -388,6 +446,50 @@
                     </div>
                 </section>
             </div>
+        </div>
+    </div>
+
+    <!-- Staff Login Modal (Admin / Manager) -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-stone-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cream w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
+            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-stone-900">Staff Login</h2>
+                    <p class="text-xs text-stone-500">Only Admin or Manager can edit this menu.</p>
+                </div>
+                <button id="close-login-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="login-form" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-600 mb-1.5">Select Role</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="role-select-manager"
+                            class="py-2 px-3 rounded-xl text-xs font-bold border transition bg-terracotta text-white border-terracotta">
+                            Manager
+                        </button>
+                        <button type="button" id="role-select-admin"
+                            class="py-2 px-3 rounded-xl text-xs font-bold border transition bg-white text-stone-700 border-stone-200 hover:border-orange-300">
+                            Admin
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="login-password-input" class="block text-xs font-semibold text-stone-600 mb-1">Password</label>
+                    <input id="login-password-input" type="password" required placeholder="Enter password..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:border-terracotta focus:ring-2 focus:ring-orange-100 outline-none">
+                </div>
+                <p id="login-error" class="hidden text-xs font-semibold text-red-600">Wrong password. Please try again.</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition active:scale-95">
+                    Unlock Panel
+                </button>
+                <p class="text-[11px] text-stone-500 text-center">
+                    Default Demo Passwords — Admin: <span class="font-mono font-semibold text-stone-700">admin123</span> | Manager: <span class="font-mono font-semibold text-stone-700">manager123</span>
+                </p>
+            </form>
         </div>
     </div>
 
@@ -459,7 +561,9 @@
             table: "Table 04",
             whatsapp: "919876543210",
             wifiName: "MasalaCraft_5G",
-            wifiPass: "chai1234"
+            wifiPass: "chai1234",
+            adminPassword: "admin123",
+            managerPassword: "manager123"
         };
 
         const DEFAULT_MENU = [
@@ -606,15 +710,51 @@
         const urlTable = urlParams.get("table");
 
         let settings = loadFromStorage("qrMenu_settings", { ...DEFAULT_SETTINGS });
+        if (!settings.adminPassword) settings.adminPassword = DEFAULT_SETTINGS.adminPassword;
+        if (!settings.managerPassword) settings.managerPassword = DEFAULT_SETTINGS.managerPassword;
         if (urlTable) {
             settings.table = urlTable;
         }
         let menuItems = loadFromStorage("qrMenu_items", DEFAULT_MENU.map(item => ({ ...item })));
         let cart = {};
+        let selectedSizes = {}; // { [itemId]: "Small" | "Medium" | "Big" }
         let activeCategory = "All";
         let vegOnly = false;
         let searchQuery = "";
         let orderType = "Dine-In";
+        let currentRole = null; // null | "manager" | "admin"
+        let selectedLoginRole = "manager";
+
+        // Size / Cart Key Helpers
+        function getCartKey(itemId, size) {
+            return size ? `${itemId}__${size}` : String(itemId);
+        }
+
+        function parseCartKey(key) {
+            const [idStr, size] = String(key).split("__");
+            return { itemId: Number(idStr), size: size || null };
+        }
+
+        function getAvailableSizes(item) {
+            if (!item || !item.sizesEnabled || !item.sizes) return [];
+            return ["Small", "Medium", "Big"]
+                .filter(label => Number(item.sizes[label]) > 0)
+                .map(label => ({ label, price: Number(item.sizes[label]) }));
+        }
+
+        function getActiveSize(item) {
+            const sizes = getAvailableSizes(item);
+            if (sizes.length === 0) return null;
+            const chosen = selectedSizes[item.id];
+            return sizes.find(s => s.label === chosen) || sizes[0];
+        }
+
+        function getItemPriceForSize(item, sizeLabel) {
+            if (sizeLabel && item.sizesEnabled && item.sizes && Number(item.sizes[sizeLabel]) > 0) {
+                return Number(item.sizes[sizeLabel]);
+            }
+            return Number(item.price) || 0;
+        }
         // Toast Helper
         let toastTimer;
         function showToast(msg) {
@@ -703,7 +843,12 @@
             emptyState.classList.add("hidden");
             grid.innerHTML = filtered.map(item => {
                 const isAvailable = item.available !== false;
-                const qty = cart[item.id] || 0;
+                const sizes = getAvailableSizes(item);
+                const activeSizeObj = getActiveSize(item);
+                const activeSizeLabel = activeSizeObj ? activeSizeObj.label : null;
+                const displayPrice = activeSizeObj ? activeSizeObj.price : item.price;
+                const cartKey = getCartKey(item.id, activeSizeLabel);
+                const qty = cart[cartKey] || 0;
                 const imgSrc = item.image || FALLBACK_IMAGE;
                 return `
                     <div class="bg-white rounded-3xl p-3.5 border border-stone-200/80 shadow-sm ${isAvailable ? "hover:shadow-md" : "opacity-65"} transition flex gap-3.5">
@@ -725,9 +870,23 @@
                             <div>
                                 <div class="flex items-start justify-between gap-2">
                                     <h3 class="font-semibold text-stone-900 text-sm sm:text-base leading-snug line-clamp-1">${escapeHtml(item.name)}</h3>
-                                    <span class="font-bold text-stone-900 text-sm sm:text-base shrink-0">₹${item.price}</span>
+                                    <span class="font-bold text-stone-900 text-sm sm:text-base shrink-0">₹${displayPrice}</span>
                                 </div>
                                 <p class="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(item.description || "")}</p>
+                                ${sizes.length > 0 && isAvailable ? `
+                                    <div class="flex flex-wrap gap-1.5 mt-2">
+                                        ${sizes.map(s => `
+                                            <button type="button" data-select-size="${item.id}" data-size-label="${s.label}"
+                                                class="px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${
+                                                    s.label === activeSizeLabel
+                                                        ? "bg-terracotta text-white border-terracotta"
+                                                        : "bg-stone-50 text-stone-600 border-stone-200 hover:border-orange-300"
+                                                }">
+                                                ${s.label} • ₹${s.price}
+                                            </button>
+                                        `).join("")}
+                                    </div>
+                                ` : ""}
                             </div>
                             <div class="flex items-center justify-between mt-3">
                                 <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-100">${escapeHtml(item.category)}</span>
@@ -736,15 +895,15 @@
                                         Out of Stock
                                     </span>
                                 ` : qty === 0 ? `
-                                    <button type="button" data-add="${item.id}"
+                                    <button type="button" data-add="${escapeHtml(cartKey)}"
                                         class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-terracotta hover:text-white text-terracotta border border-amber-200 hover:border-terracotta text-xs font-bold transition active:scale-95">
                                         + Add
                                     </button>
                                 ` : `
                                     <div class="inline-flex items-center gap-2 bg-stone-900 text-white rounded-xl px-2 py-1">
-                                        <button type="button" data-dec="${item.id}" class="w-5 h-5 flex items-center justify-center font-bold hover:text-amber-300">−</button>
+                                        <button type="button" data-dec="${escapeHtml(cartKey)}" class="w-5 h-5 flex items-center justify-center font-bold hover:text-amber-300">−</button>
                                         <span class="text-xs font-bold min-w-[16px] text-center">${qty}</span>
-                                        <button type="button" data-inc="${item.id}" class="w-5 h-5 flex items-center justify-center font-bold hover:text-amber-300">+</button>
+                                        <button type="button" data-inc="${escapeHtml(cartKey)}" class="w-5 h-5 flex items-center justify-center font-bold hover:text-amber-300">+</button>
                                     </div>
                                 `}
                             </div>
@@ -753,10 +912,18 @@
                 `;
             }).join("");
 
+            grid.querySelectorAll("[data-select-size]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = Number(btn.dataset.selectSize);
+                    selectedSizes[id] = btn.dataset.sizeLabel;
+                    renderMenu();
+                });
+            });
+
             grid.querySelectorAll("[data-add], [data-inc]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    const id = Number(btn.dataset.add || btn.dataset.inc);
-                    cart[id] = (cart[id] || 0) + 1;
+                    const key = btn.dataset.add || btn.dataset.inc;
+                    cart[key] = (cart[key] || 0) + 1;
                     renderMenu();
                     renderCartBar();
                 });
@@ -764,11 +931,11 @@
 
             grid.querySelectorAll("[data-dec]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    const id = Number(btn.dataset.dec);
-                    if (cart[id] > 1) {
-                        cart[id] -= 1;
+                    const key = btn.dataset.dec;
+                    if (cart[key] > 1) {
+                        cart[key] -= 1;
                     } else {
-                        delete cart[id];
+                        delete cart[key];
                     }
                     renderMenu();
                     renderCartBar();
@@ -780,11 +947,12 @@
         function getCartTotals() {
             let count = 0;
             let subtotal = 0;
-            for (const [id, qty] of Object.entries(cart)) {
-                const item = menuItems.find(i => i.id === Number(id));
+            for (const [key, qty] of Object.entries(cart)) {
+                const { itemId, size } = parseCartKey(key);
+                const item = menuItems.find(i => i.id === itemId);
                 if (item && qty > 0) {
                     count += qty;
-                    subtotal += item.price * qty;
+                    subtotal += getItemPriceForSize(item, size) * qty;
                 }
             }
             const gst = Math.round(subtotal * 0.05);
@@ -809,9 +977,11 @@
             if (entries.length === 0) {
                 container.innerHTML = `<p class="text-center text-stone-500 py-8 text-sm">Your order is empty. Add some delicious dishes!</p>`;
             } else {
-                container.innerHTML = entries.map(([id, qty]) => {
-                    const item = menuItems.find(i => i.id === Number(id));
+                container.innerHTML = entries.map(([key, qty]) => {
+                    const { itemId, size } = parseCartKey(key);
+                    const item = menuItems.find(i => i.id === itemId);
                     if (!item) return "";
+                    const unitPrice = getItemPriceForSize(item, size);
                     const thumbSrc = item.image || FALLBACK_IMAGE;
                     return `
                         <div class="bg-white rounded-2xl p-3 border border-stone-200 flex items-center justify-between gap-3">
@@ -823,14 +993,14 @@
                                     <span class="w-3 h-3 rounded-sm border ${item.veg ? "border-vegGreen" : "border-nonVegRed"} flex items-center justify-center shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full ${item.veg ? "bg-vegGreen" : "bg-nonVegRed"}"></span>
                                     </span>
-                                    <h4 class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(item.name)}</h4>
+                                    <h4 class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(item.name)}${size ? ` <span class="text-xs font-medium text-terracotta">(${escapeHtml(size)} Plate)</span>` : ""}</h4>
                                 </div>
-                                <p class="text-xs text-stone-500 mt-0.5">₹${item.price} × ${qty} = ₹${item.price * qty}</p>
+                                <p class="text-xs text-stone-500 mt-0.5">₹${unitPrice} × ${qty} = ₹${unitPrice * qty}</p>
                             </div>
                             <div class="inline-flex items-center gap-2 bg-stone-100 rounded-xl px-2 py-1">
-                                <button type="button" data-cart-dec="${item.id}" class="w-6 h-6 font-bold text-stone-700 hover:text-terracotta">−</button>
+                                <button type="button" data-cart-dec="${escapeHtml(key)}" class="w-6 h-6 font-bold text-stone-700 hover:text-terracotta">−</button>
                                 <span class="text-xs font-bold min-w-[16px] text-center">${qty}</span>
-                                <button type="button" data-cart-inc="${item.id}" class="w-6 h-6 font-bold text-stone-700 hover:text-terracotta">+</button>
+                                <button type="button" data-cart-inc="${escapeHtml(key)}" class="w-6 h-6 font-bold text-stone-700 hover:text-terracotta">+</button>
                             </div>
                         </div>
                     `;
@@ -838,8 +1008,8 @@
 
                 container.querySelectorAll("[data-cart-inc]").forEach(btn => {
                     btn.addEventListener("click", () => {
-                        const id = Number(btn.dataset.cartInc);
-                        cart[id] = (cart[id] || 0) + 1;
+                        const key = btn.dataset.cartInc;
+                        cart[key] = (cart[key] || 0) + 1;
                         renderCartModal();
                         renderCartBar();
                         renderMenu();
@@ -847,9 +1017,9 @@
                 });
                 container.querySelectorAll("[data-cart-dec]").forEach(btn => {
                     btn.addEventListener("click", () => {
-                        const id = Number(btn.dataset.cartDec);
-                        if (cart[id] > 1) cart[id] -= 1;
-                        else delete cart[id];
+                        const key = btn.dataset.cartDec;
+                        if (cart[key] > 1) cart[key] -= 1;
+                        else delete cart[key];
                         renderCartModal();
                         renderCartBar();
                         renderMenu();
@@ -872,10 +1042,13 @@
                 `Table: ${orderType === "Parcel" ? "N/A (Parcel)" : settings.table}`,
                 `-------------------------`
             ];
-            for (const [id, qty] of Object.entries(cart)) {
-                const item = menuItems.find(i => i.id === Number(id));
+            for (const [key, qty] of Object.entries(cart)) {
+                const { itemId, size } = parseCartKey(key);
+                const item = menuItems.find(i => i.id === itemId);
                 if (item && qty > 0) {
-                    lines.push(`${qty}x ${item.name} — ₹${item.price * qty}`);
+                    const unitPrice = getItemPriceForSize(item, size);
+                    const sizeText = size ? ` (${size} Plate)` : "";
+                    lines.push(`${qty}x ${item.name}${sizeText} — ₹${unitPrice * qty}`);
                     if (item.image && /^https?:\/\//i.test(item.image)) {
                         lines.push(`Photo: ${item.image}`);
                     }
@@ -910,6 +1083,7 @@
         // Admin Panel Helpers
         function renderAdminItems() {
             const list = document.getElementById("admin-items-list");
+            const isAdmin = currentRole === "admin";
             list.innerHTML = menuItems.map(item => {
                 const isAvailable = item.available !== false;
                 return `
@@ -932,7 +1106,7 @@
                             ${isAvailable ? "In Stock" : "Out of Stock"}
                         </button>
                         <button type="button" data-edit="${item.id}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold">Edit</button>
-                        <button type="button" data-delete="${item.id}" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Delete</button>
+                        ${isAdmin ? `<button type="button" data-delete="${item.id}" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Delete</button>` : ""}
                     </div>
                 </div>
             `;
@@ -944,8 +1118,10 @@
                     const item = menuItems.find(i => i.id === id);
                     if (!item) return;
                     item.available = item.available === false;
-                    if (!item.available && cart[id]) {
-                        delete cart[id];
+                    if (!item.available) {
+                        Object.keys(cart).forEach(k => {
+                            if (parseCartKey(k).itemId === id) delete cart[k];
+                        });
                     }
                     saveToStorage("qrMenu_items", menuItems);
                     renderAdminItems();
@@ -966,6 +1142,12 @@
                     document.getElementById("new-item-veg").value = String(item.veg);
                     document.getElementById("new-item-image").value = item.image || "";
                     document.getElementById("new-item-desc").value = item.description || "";
+                    const sizesEnabled = Boolean(item.sizesEnabled);
+                    document.getElementById("new-item-sizes-toggle").checked = sizesEnabled;
+                    document.getElementById("new-item-sizes-fields").classList.toggle("hidden", !sizesEnabled);
+                    document.getElementById("new-item-price-small").value = item.sizes?.Small || "";
+                    document.getElementById("new-item-price-medium").value = item.sizes?.Medium || "";
+                    document.getElementById("new-item-price-big").value = item.sizes?.Big || "";
                     const preview = document.getElementById("new-item-image-preview");
                     if (item.image) {
                         preview.src = item.image;
@@ -980,9 +1162,15 @@
 
             list.querySelectorAll("[data-delete]").forEach(btn => {
                 btn.addEventListener("click", () => {
+                    if (currentRole !== "admin") {
+                        showToast("Only Admin can delete dishes.");
+                        return;
+                    }
                     const id = Number(btn.dataset.delete);
                     menuItems = menuItems.filter(i => i.id !== id);
-                    delete cart[id];
+                    Object.keys(cart).forEach(k => {
+                        if (parseCartKey(k).itemId === id) delete cart[k];
+                    });
                     saveToStorage("qrMenu_items", menuItems);
                     renderAdminItems();
                     renderMenu();
@@ -995,27 +1183,133 @@
         function resetItemForm() {
             document.getElementById("add-item-form").reset();
             document.getElementById("edit-item-id").value = "";
-            document.getElementById("new-item-image-preview").classList.add("hidden");
+            document.getElementById("new-item-sizes-toggle").checked = false;
+            document.getElementById("new-item-sizes-fields").classList.add("hidden");
             document.getElementById("new-item-image-preview").src = "";
+            document.getElementById("new-item-image-preview").classList.add("hidden");
             document.getElementById("submit-item-btn").textContent = "+ Add Dish to Menu";
             document.getElementById("cancel-edit-btn").classList.add("hidden");
         }
+        // Role & Login Helpers
+        function openAdminPanel() {
+            const isAdmin = currentRole === "admin";
+            document.getElementById("role-badge").textContent = isAdmin ? "Admin" : "Manager";
+            document.getElementById("role-badge").className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                isAdmin ? "bg-stone-900 text-amber-300" : "bg-amber-100 text-amber-900"
+            }`;
+            document.getElementById("role-subtitle").textContent = isAdmin
+                ? "Full power: Settings, passwords, delete & menu edit."
+                : "Manager access: Can add, edit & toggle stock only.";
 
-        // Event Listeners: Copy Wi-Fi Password
-        document.getElementById("copy-wifi-btn").addEventListener("click", () => {
-            const pass = settings.wifiPass || "";
-            if (!pass) return showToast("No Wi-Fi password set.");
-            const textarea = document.createElement("textarea");
-            textarea.value = pass;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand("copy");
-                showToast("Wi-Fi password copied!");
-            } catch (e) {
-                showToast("Could not copy password.");
+            document.getElementById("admin-settings-section").classList.toggle("hidden", !isAdmin);
+            document.getElementById("admin-security-section").classList.toggle("hidden", !isAdmin);
+            document.getElementById("reset-demo-btn").classList.toggle("hidden", !isAdmin);
+
+            document.getElementById("admin-rest-name").value = settings.name;
+            document.getElementById("admin-table-num").value = settings.table;
+            document.getElementById("admin-tagline").value = settings.tagline;
+            document.getElementById("admin-whatsapp").value = settings.whatsapp;
+            document.getElementById("admin-wifi-name").value = settings.wifiName || "";
+            document.getElementById("admin-wifi-pass").value = settings.wifiPass || "";
+            document.getElementById("admin-pass-input").value = "";
+            document.getElementById("manager-pass-input").value = "";
+
+            renderAdminItems();
+            document.getElementById("admin-modal").classList.remove("hidden");
+        }
+
+        function updateLoginRoleButtons() {
+            const isManager = selectedLoginRole === "manager";
+            document.getElementById("role-select-manager").className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                isManager
+                    ? "bg-terracotta text-white border-terracotta"
+                    : "bg-white text-stone-700 border-stone-200 hover:border-orange-300"
+            }`;
+            document.getElementById("role-select-admin").className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                !isManager
+                    ? "bg-stone-900 text-amber-300 border-stone-900"
+                    : "bg-white text-stone-700 border-stone-200 hover:border-orange-300"
+            }`;
+        }
+
+        document.getElementById("role-select-manager").addEventListener("click", () => {
+            selectedLoginRole = "manager";
+            updateLoginRoleButtons();
+        });
+        document.getElementById("role-select-admin").addEventListener("click", () => {
+            selectedLoginRole = "admin";
+            updateLoginRoleButtons();
+        });
+
+        document.getElementById("close-login-btn").addEventListener("click", () => {
+            document.getElementById("login-modal").classList.add("hidden");
+            document.getElementById("login-error").classList.add("hidden");
+            document.getElementById("login-password-input").value = "";
+        });
+
+        document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const entered = document.getElementById("login-password-input").value;
+            const expected = selectedLoginRole === "admin" ? settings.adminPassword : settings.managerPassword;
+            if (entered === expected) {
+                currentRole = selectedLoginRole;
+                document.getElementById("login-modal").classList.add("hidden");
+                document.getElementById("login-error").classList.add("hidden");
+                document.getElementById("login-password-input").value = "";
+                openAdminPanel();
+                showToast(`Logged in as ${currentRole === "admin" ? "Admin" : "Manager"}.`);
+            } else {
+                document.getElementById("login-error").classList.remove("hidden");
             }
-            document.body.removeChild(textarea);
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            currentRole = null;
+            document.getElementById("admin-modal").classList.add("hidden");
+            resetItemForm();
+            showToast("Logged out securely.");
+        });
+
+        // Event Listeners: Admin Modal
+        document.getElementById("open-admin-btn").addEventListener("click", () => {
+            if (currentRole) {
+                openAdminPanel();
+            } else {
+                document.getElementById("login-error").classList.add("hidden");
+                document.getElementById("login-password-input").value = "";
+                document.getElementById("login-modal").classList.remove("hidden");
+            }
+        });
+        document.getElementById("close-admin-btn").addEventListener("click", () => {
+            document.getElementById("admin-modal").classList.add("hidden");
+            resetItemForm();
+        });
+        document.getElementById("save-settings-btn").addEventListener("click", () => {
+            if (currentRole !== "admin") return showToast("Only Admin can change restaurant details.");
+            settings.name = document.getElementById("admin-rest-name").value.trim() || DEFAULT_SETTINGS.name;
+            settings.table = document.getElementById("admin-table-num").value.trim() || DEFAULT_SETTINGS.table;
+            settings.tagline = document.getElementById("admin-tagline").value.trim() || DEFAULT_SETTINGS.tagline;
+            settings.whatsapp = document.getElementById("admin-whatsapp").value.trim() || DEFAULT_SETTINGS.whatsapp;
+            settings.wifiName = document.getElementById("admin-wifi-name").value.trim();
+            settings.wifiPass = document.getElementById("admin-wifi-pass").value.trim();
+            saveToStorage("qrMenu_settings", settings);
+            renderHeader();
+            showToast("Restaurant details saved!");
+        });
+
+        document.getElementById("save-passwords-btn").addEventListener("click", () => {
+            if (currentRole !== "admin") return showToast("Only Admin can change passwords.");
+            const newAdminPass = document.getElementById("admin-pass-input").value.trim();
+            const newManagerPass = document.getElementById("manager-pass-input").value.trim();
+            if (!newAdminPass && !newManagerPass) {
+                return showToast("Enter a new Admin or Manager password first.");
+            }
+            if (newAdminPass) settings.adminPassword = newAdminPass;
+            if (newManagerPass) settings.managerPassword = newManagerPass;
+            saveToStorage("qrMenu_settings", settings);
+            document.getElementById("admin-pass-input").value = "";
+            document.getElementById("manager-pass-input").value = "";
+            showToast("Passwords updated successfully!");
         });
 
         // Event Listeners: Search & Veg Filter
@@ -1082,31 +1376,8 @@
             window.open(url, "_blank", "noopener,noreferrer");
         });
 
-        // Event Listeners: Admin Modal
-        document.getElementById("open-admin-btn").addEventListener("click", () => {
-            document.getElementById("admin-rest-name").value = settings.name;
-            document.getElementById("admin-table-num").value = settings.table;
-            document.getElementById("admin-tagline").value = settings.tagline;
-            document.getElementById("admin-whatsapp").value = settings.whatsapp;
-            document.getElementById("admin-wifi-name").value = settings.wifiName || "";
-            document.getElementById("admin-wifi-pass").value = settings.wifiPass || "";
-            renderAdminItems();
-            document.getElementById("admin-modal").classList.remove("hidden");
-        });
-        document.getElementById("close-admin-btn").addEventListener("click", () => {
-            document.getElementById("admin-modal").classList.add("hidden");
-            resetItemForm();
-        });
-        document.getElementById("save-settings-btn").addEventListener("click", () => {
-            settings.name = document.getElementById("admin-rest-name").value.trim() || DEFAULT_SETTINGS.name;
-            settings.table = document.getElementById("admin-table-num").value.trim() || DEFAULT_SETTINGS.table;
-            settings.tagline = document.getElementById("admin-tagline").value.trim() || DEFAULT_SETTINGS.tagline;
-            settings.whatsapp = document.getElementById("admin-whatsapp").value.trim() || DEFAULT_SETTINGS.whatsapp;
-            settings.wifiName = document.getElementById("admin-wifi-name").value.trim();
-            settings.wifiPass = document.getElementById("admin-wifi-pass").value.trim();
-            saveToStorage("qrMenu_settings", settings);
-            renderHeader();
-            showToast("Restaurant details saved!");
+        document.getElementById("new-item-sizes-toggle").addEventListener("change", (e) => {
+            document.getElementById("new-item-sizes-fields").classList.toggle("hidden", !e.target.checked);
         });
 
         document.getElementById("new-item-image").addEventListener("input", (e) => {
@@ -1138,13 +1409,20 @@
         document.getElementById("add-item-form").addEventListener("submit", (e) => {
             e.preventDefault();
             const editId = document.getElementById("edit-item-id").value;
+            const sizesEnabled = document.getElementById("new-item-sizes-toggle").checked;
+            const smallPrice = Number(document.getElementById("new-item-price-small").value) || 0;
+            const mediumPrice = Number(document.getElementById("new-item-price-medium").value) || 0;
+            const bigPrice = Number(document.getElementById("new-item-price-big").value) || 0;
+
             const payload = {
                 name: document.getElementById("new-item-name").value.trim(),
                 price: Number(document.getElementById("new-item-price").value),
                 category: document.getElementById("new-item-category").value,
                 veg: document.getElementById("new-item-veg").value === "true",
                 image: document.getElementById("new-item-image").value.trim(),
-                description: document.getElementById("new-item-desc").value.trim()
+                description: document.getElementById("new-item-desc").value.trim(),
+                sizesEnabled,
+                sizes: sizesEnabled ? { Small: smallPrice, Medium: mediumPrice, Big: bigPrice } : null
             };
 
             if (editId) {
@@ -1164,6 +1442,7 @@
         });
 
         document.getElementById("reset-demo-btn").addEventListener("click", () => {
+            if (currentRole !== "admin") return showToast("Only Admin can reset the menu.");
             menuItems = DEFAULT_MENU.map(i => ({ ...i }));
             cart = {};
             saveToStorage("qrMenu_items", menuItems);
@@ -1221,7 +1500,7 @@
         });
 
         // Close modals on backdrop click
-        ["cart-modal", "admin-modal", "qr-modal"].forEach(id => {
+        ["cart-modal", "admin-modal", "qr-modal", "login-modal"].forEach(id => {
             document.getElementById(id).addEventListener("click", (e) => {
                 if (e.target.id === id) {
                     e.currentTarget.classList.add("hidden");
