@@ -180,7 +180,22 @@
                 </span>
                 <span>Veg Only</span>
             </button>
+            <button id="open-games-btn" type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-bold shadow-sm transition active:scale-95 shrink-0">
+                <span>🎮</span>
+                <span>Play Games</span>
+            </button>
         </div>
+
+        <!-- Menu Closed Banner (Shown when Admin turns Menu OFF) -->
+        <section id="menu-closed-banner" class="hidden bg-white rounded-3xl border-2 border-terracotta/40 p-8 text-center shadow-sm space-y-3">
+            <p class="text-5xl">🕒</p>
+            <h2 class="text-xl font-extrabold text-stone-900">Menu Abhi Band Hai</h2>
+            <p class="text-sm text-stone-500 max-w-md mx-auto">Abhi kitchen ya menu temporarily closed hai. Kripya thodi der baad scan karein ya tab tak niche <strong>Play Games</strong> khelein!</p>
+            <button id="closed-play-games-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-terracotta text-white text-sm font-bold shadow-sm">
+                <span>🎮</span><span>Timepass Games Khelein</span>
+            </button>
+        </section>
 
         <!-- Category Filter Pills -->
         <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -361,9 +376,26 @@
                     <div id="admin-items-list" class="space-y-2"></div>
                 </section>
 
+                <!-- Manager WhatsApp Order Number (Manager & Admin) -->
+                <section id="manager-whatsapp-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-2.5">
+                    <h3 class="text-sm font-extrabold text-stone-900">WhatsApp Order Number (Manager & Admin)</h3>
+                    <p class="text-[11px] text-stone-500">Customer ke orders is WhatsApp number par jayenge (country code 91 ke saath).</p>
+                    <div class="flex gap-2">
+                        <input id="manager-whatsapp-input" type="text" placeholder="e.g., 919876543210" class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <button id="save-manager-whatsapp-btn" type="button" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition">Update</button>
+                    </div>
+                </section>
+
                 <!-- Restaurant Settings (Admin Only) -->
                 <section id="admin-settings-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
                     <h3 class="text-sm font-extrabold text-stone-900">Restaurant & Wi-Fi Settings (Admin Only)</h3>
+                    <label class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-stone-200 cursor-pointer">
+                        <div>
+                            <p class="text-xs font-extrabold text-stone-900">Menu ON / OFF Switch</p>
+                            <p class="text-[11px] text-stone-500">Off karne par customer ko "Menu Abhi Band Hai" dikhega.</p>
+                        </div>
+                        <input id="setting-menu-active" type="checkbox" checked class="w-5 h-5 accent-green-600">
+                    </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <input id="setting-name" type="text" placeholder="Restaurant Name" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
                         <input id="setting-tagline" type="text" placeholder="Tagline" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
@@ -372,32 +404,36 @@
                         <input id="setting-wifi-name" type="text" placeholder="Wi-Fi / Hotspot Name" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
                         <input id="setting-wifi-pass" type="text" placeholder="Wi-Fi Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
                     </div>
-                    <button id="save-settings-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">Save Settings</button>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="save-settings-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">Save Settings</button>
+                        <button id="export-menu-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-bold transition">Download Menu (.json)</button>
+                        <label class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-terracotta border border-amber-200 text-xs font-bold cursor-pointer transition">
+                            <span>Upload Menu (.json)</span>
+                            <input id="import-menu-file" type="file" accept=".json,application/json" class="hidden">
+                        </label>
+                    </div>
                 </section>
 
-                <!-- Security Passwords (Admin Only) -->
+                <!-- Password Security (Admin Only) -->
                 <section id="admin-security-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
-                    <h3 class="text-sm font-extrabold text-stone-900">Change Passwords (Admin Only)</h3>
+                    <h3 class="text-sm font-extrabold text-stone-900">Password Security (Admin Only)</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input id="new-admin-pass" type="password" placeholder="New Admin Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
-                        <input id="new-manager-pass" type="password" placeholder="New Manager Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="new-admin-pass" type="text" placeholder="New Admin Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="new-manager-pass" type="text" placeholder="New Manager Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
                     </div>
                     <button id="save-passwords-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">Update Passwords</button>
                 </section>
 
                 <!-- Theme Studio (Admin Only) -->
                 <section id="admin-theme-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="text-sm font-extrabold text-stone-900">Theme Studio (Admin Only)</h3>
-                            <p class="text-[11px] text-stone-500">Choose a theme for your menu — customers will see this theme automatically.</p>
-                        </div>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-stone-900">Theme Studio (Admin Only)</h3>
                         <span id="active-theme-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-terracotta">Warm Cream</span>
                     </div>
                     <div id="theme-swatches-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <button id="download-theme-btn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition">Download Theme (.json)</button>
-                        <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-bold cursor-pointer transition">
+                        <button id="download-theme-btn" type="button" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-bold transition">Download Theme (.json)</button>
+                        <label class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-terracotta border border-amber-200 text-xs font-bold cursor-pointer transition">
                             <span>Import Theme (.json)</span>
                             <input id="import-theme-file" type="file" accept=".json,application/json" class="hidden">
                         </label>
@@ -422,6 +458,28 @@
                 <button id="clear-order-history-btn" type="button" class="text-xs font-bold text-red-600 hover:underline">Clear History</button>
             </div>
             <div id="admin-orders-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Offline Games Arcade Modal (4 Fun Games While Waiting for Food) -->
+    <div id="games-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-stone-900">🎮 Offline Mini Games</h2>
+                    <p class="text-[11px] text-stone-500">Khana banne tak timepass karein (100% Offline)</p>
+                </div>
+                <button id="close-games-btn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto flex-1">
+                <div class="grid grid-cols-4 gap-1.5" id="game-tabs">
+                    <button type="button" data-game-tab="ttt" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-terracotta text-white">X/O</button>
+                    <button type="button" data-game-tab="memory" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700">Memory</button>
+                    <button type="button" data-game-tab="catch" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700">Chai Tap</button>
+                    <button type="button" data-game-tab="guess" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700">Guess</button>
+                </div>
+                <div id="game-area" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 min-h-[260px] flex flex-col items-center justify-center"></div>
+            </div>
         </div>
     </div>
 
@@ -474,7 +532,8 @@
             wifiName: "MasalaCraft_5G",
             wifiPass: "chai1234",
             adminPassword: "admin123",
-            managerPassword: "manager123"
+            managerPassword: "manager123",
+            menuActive: true
         };
 
         const DEFAULT_MENU = [
@@ -691,13 +750,13 @@
                 });
             });
         }
-
+        // URL params & Strict Customer-Only QR Mode
         // URL params & Customer-Only QR Mode
-        // Normal link shows Staff controls (History, QR Card, Manage).
-        // When a customer scans the generated QR code (?view=customer), all admin/manager
-        // buttons and modals are completely removed so they can only view the menu and order.
+        // Main link / Preview shows both Menu + Staff controls (History, QR Card, Manage).
+        // Generated Table QR links include ?view=customer, which strictly removes all staff controls
+        // so customers only see the menu, Wi-Fi banner, order cart, and offline games.
         const urlParams = new URLSearchParams(window.location.search);
-        const isCustomerView = urlParams.get("view") === "customer";
+        const isCustomerView = (urlParams.get("view") || "").toLowerCase() === "customer";
         const tableOverride = urlParams.get("table");
 
         // Storage & Utility Helpers
@@ -800,6 +859,8 @@
                 const el = document.getElementById(id);
                 if (el) el.remove();
             });
+            // Also block right-click inspect shortcut feel & ensure zero staff state
+            currentRole = null;
         } else {
             const adminActions = document.getElementById("admin-actions");
             if (adminActions) adminActions.classList.remove("hidden");
@@ -851,7 +912,22 @@
         function renderMenu() {
             const grid = document.getElementById("menu-grid");
             const emptyState = document.getElementById("empty-state");
+            const closedBanner = document.getElementById("menu-closed-banner");
+            const catPills = document.getElementById("category-pills");
+            const isMenuActive = settings.menuActive !== false;
+
+            if (!isMenuActive) {
+                if (closedBanner) closedBanner.classList.remove("hidden");
+                if (catPills) catPills.classList.add("hidden");
+                grid.innerHTML = "";
+                emptyState.classList.add("hidden");
+                return;
+            }
+            if (closedBanner) closedBanner.classList.add("hidden");
+            if (catPills) catPills.classList.remove("hidden");
+
             const filtered = menuItems.filter(item => {
+                if (item.hidden === true) return false;
                 if (activeCategory !== "All" && item.category !== activeCategory) return false;
                 if (vegOnly && !item.veg) return false;
                 if (searchQuery) {
@@ -1135,8 +1211,10 @@
             document.getElementById("setting-tagline").value = settings.tagline;
             document.getElementById("setting-table").value = settings.table;
             document.getElementById("setting-whatsapp").value = settings.whatsapp;
+            document.getElementById("manager-whatsapp-input").value = settings.whatsapp;
             document.getElementById("setting-wifi-name").value = settings.wifiName || "";
             document.getElementById("setting-wifi-pass").value = settings.wifiPass || "";
+            document.getElementById("setting-menu-active").checked = settings.menuActive !== false;
 
             renderAdminItems();
             if (isAdmin) {
@@ -1150,13 +1228,18 @@
             const container = document.getElementById("admin-items-list");
             container.innerHTML = menuItems.map(item => {
                 const avail = item.available !== false;
+                const isVisible = item.hidden !== true;
                 return `
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl p-2.5">
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-stone-900 truncate">${escapeHtml(item.name)} <span class="text-terracotta">₹${item.price}</span></p>
-                            <p class="text-[11px] text-stone-500">${escapeHtml(item.category)} • ${item.veg ? "Veg" : "Non-Veg"}</p>
+                            <p class="text-[11px] text-stone-500">${escapeHtml(item.category)} • ${item.veg ? "Veg" : "Non-Veg"}${isVisible ? "" : " • Hidden"}</p>
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-toggle-visible="${item.id}"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isVisible ? "bg-blue-100 text-blue-700" : "bg-stone-200 text-stone-700"}">
+                                ${isVisible ? "Shown" : "Hidden"}
+                            </button>
                             <button type="button" data-toggle-stock="${item.id}"
                                 class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${avail ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">
                                 ${avail ? "In Stock" : "Out of Stock"}
@@ -1168,6 +1251,17 @@
                 `;
             }).join("");
 
+            container.querySelectorAll("[data-toggle-visible]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = Number(btn.dataset.toggleVisible);
+                    const item = menuItems.find(m => m.id === id);
+                    if (!item) return;
+                    item.hidden = item.hidden === true ? false : true;
+                    saveToStorage("qr_menu_items", menuItems);
+                    renderAdminItems(); renderMenu();
+                    showToast(item.hidden ? "Dish hidden from menu" : "Dish shown on menu");
+                });
+            });
             container.querySelectorAll("[data-toggle-stock]").forEach(btn => {
                 btn.addEventListener("click", () => {
                     const id = Number(btn.dataset.toggleStock);
@@ -1450,6 +1544,7 @@
             });
             document.getElementById("save-settings-btn").addEventListener("click", () => {
                 if (currentRole !== "admin") return;
+                settings.menuActive = document.getElementById("setting-menu-active").checked;
                 settings.name = document.getElementById("setting-name").value.trim() || DEFAULT_SETTINGS.name;
                 settings.tagline = document.getElementById("setting-tagline").value.trim();
                 settings.table = document.getElementById("setting-table").value.trim() || "Table 01";
@@ -1458,7 +1553,50 @@
                 settings.wifiPass = document.getElementById("setting-wifi-pass").value.trim();
                 saveToStorage("qr_menu_settings", settings);
                 renderHeader();
+                renderMenu();
                 showToast("Settings saved!");
+            });
+            document.getElementById("save-manager-whatsapp-btn").addEventListener("click", () => {
+                const newWa = document.getElementById("manager-whatsapp-input").value.trim();
+                settings.whatsapp = newWa;
+                document.getElementById("setting-whatsapp").value = newWa;
+                saveToStorage("qr_menu_settings", settings);
+                showToast("WhatsApp order number updated!");
+            });
+            document.getElementById("export-menu-btn").addEventListener("click", () => {
+                if (currentRole !== "admin") return;
+                const blob = new Blob([JSON.stringify(menuItems, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "qr-menu-items.json";
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("Menu downloaded!");
+            });
+            document.getElementById("import-menu-file").addEventListener("change", e => {
+                if (currentRole !== "admin") return;
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (!Array.isArray(parsed)) {
+                            showToast("Invalid menu JSON file");
+                            return;
+                        }
+                        menuItems = parsed;
+                        saveToStorage("qr_menu_items", menuItems);
+                        renderAdminItems(); renderMenu(); renderCartBar();
+                        showToast("Menu uploaded successfully!");
+                    } catch {
+                        showToast("Could not read menu file");
+                    } finally {
+                        e.target.value = "";
+                    }
+                };
+                reader.readAsText(file);
             });
             document.getElementById("save-passwords-btn").addEventListener("click", () => {
                 if (currentRole !== "admin") return;
@@ -1541,7 +1679,13 @@
                 document.getElementById("qr-modal").classList.add("hidden");
             });
             document.getElementById("update-qr-btn").addEventListener("click", () => {
-                generateQRCode(document.getElementById("qr-url-input").value.trim());
+                let rawUrl = document.getElementById("qr-url-input").value.trim();
+                if (rawUrl) {
+                    const cleanBase = rawUrl.split("?")[0];
+                    const safeUrl = `${cleanBase}?view=customer&table=${encodeURIComponent(settings.table)}`;
+                    document.getElementById("qr-url-input").value = safeUrl;
+                    generateQRCode(safeUrl);
+                }
             });
             document.getElementById("download-qr-btn").addEventListener("click", () => {
                 const canvas = document.querySelector("#qr-code-container canvas");
@@ -1555,13 +1699,179 @@
         }
 
         // Backdrop close
-        ["cart-modal", "admin-modal", "qr-modal", "login-modal", "history-modal"].forEach(id => {
+        ["cart-modal", "admin-modal", "qr-modal", "login-modal", "history-modal", "games-modal"].forEach(id => {
             const modalEl = document.getElementById(id);
             if (modalEl) {
                 modalEl.addEventListener("click", e => {
                     if (e.target.id === id) e.currentTarget.classList.add("hidden");
                 });
             }
+        });
+
+        // ---------------- 4 OFFLINE MINI-GAMES ----------------
+        let activeGameTab = "ttt";
+        let catchTimer = null;
+        function stopGameTimers() {
+            if (catchTimer) { clearInterval(catchTimer); catchTimer = null; }
+        }
+        function setGameTab(tab) {
+            stopGameTimers();
+            activeGameTab = tab;
+            document.querySelectorAll("[data-game-tab]").forEach(btn => {
+                const isAct = btn.dataset.gameTab === tab;
+                btn.className = `py-2 px-1 rounded-xl text-[11px] font-bold ${isAct ? "bg-terracotta text-white" : "bg-stone-100 text-stone-700"}`;
+            });
+            const area = document.getElementById("game-area");
+            if (tab === "ttt") renderTTTGame(area);
+            else if (tab === "memory") renderMemoryGame(area);
+            else if (tab === "catch") renderCatchChaiGame(area);
+            else renderGuessGame(area);
+        }
+
+        function renderTTTGame(area) {
+            let board = Array(9).fill("");
+            let turn = "X";
+            let over = false;
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            function checkWin() {
+                for (const [a,b,c] of wins) if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+                return board.every(Boolean) ? "Draw" : null;
+            }
+            function draw() {
+                const res = checkWin();
+                if (res) over = true;
+                area.innerHTML = `
+                    <p class="text-xs font-bold text-stone-600 mb-3">${res ? (res === "Draw" ? "Match Draw! 🤝" : `${res} Jeet Gaya! 🎉`) : `Turn: ${turn}`}</p>
+                    <div class="grid grid-cols-3 gap-2 w-48">
+                        ${board.map((v, i) => `<button type="button" data-ttt="${i}" class="h-14 rounded-xl bg-white border border-stone-200 text-xl font-extrabold text-terracotta hover:bg-amber-50">${v}</button>`).join("")}
+                    </div>
+                    <button type="button" id="ttt-reset" class="mt-3 px-4 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">Restart</button>
+                `;
+                area.querySelectorAll("[data-ttt]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const i = Number(btn.dataset.ttt);
+                        if (over || board[i]) return;
+                        board[i] = turn;
+                        turn = turn === "X" ? "O" : "X";
+                        draw();
+                    });
+                });
+                area.querySelector("#ttt-reset").addEventListener("click", () => renderTTTGame(area));
+            }
+            draw();
+        }
+
+        function renderMemoryGame(area) {
+            const emojis = ["🍕","🍔","🍟","☕","🍰","🌮"];
+            let deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5).map((e, i) => ({ id: i, emoji: e, open: false, done: false }));
+            let first = null, lock = false, moves = 0;
+            function draw() {
+                const allDone = deck.every(c => c.done);
+                area.innerHTML = `
+                    <p class="text-xs font-bold text-stone-600 mb-2">${allDone ? `Saare Pairs Mil Gaye! (${moves} moves) 🎉` : `Moves: ${moves} • Match Pairs`}</p>
+                    <div class="grid grid-cols-4 gap-2 w-56">
+                        ${deck.map((c, i) => `<button type="button" data-mem="${i}" class="h-12 rounded-xl border text-xl font-bold ${c.open || c.done ? "bg-amber-50 border-terracotta" : "bg-white border-stone-200"}">${c.open || c.done ? c.emoji : "❓"}</button>`).join("")}
+                    </div>
+                    <button type="button" id="mem-reset" class="mt-3 px-4 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">Restart</button>
+                `;
+                area.querySelectorAll("[data-mem]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        if (lock) return;
+                        const c = deck[Number(btn.dataset.mem)];
+                        if (c.open || c.done) return;
+                        c.open = true;
+                        draw();
+                        if (!first) { first = c; return; }
+                        moves++;
+                        if (first.emoji === c.emoji) {
+                            first.done = true; c.done = true; first = null; draw();
+                        } else {
+                            lock = true;
+                            const prev = first;
+                            setTimeout(() => { prev.open = false; c.open = false; first = null; lock = false; draw(); }, 550);
+                        }
+                    });
+                });
+                area.querySelector("#mem-reset").addEventListener("click", () => renderMemoryGame(area));
+            }
+            draw();
+        }
+
+        function renderCatchChaiGame(area) {
+            let score = 0, timeLeft = 15;
+            area.innerHTML = `
+                <div class="flex items-center justify-between w-full max-w-[240px] mb-2 text-xs font-bold">
+                    <span id="chai-score" class="text-terracotta">Score: 0</span>
+                    <span id="chai-time" class="text-stone-600">Time: 15s</span>
+                </div>
+                <div id="chai-arena" class="relative w-full max-w-[240px] h-44 bg-white rounded-2xl border border-stone-200 overflow-hidden">
+                    <button type="button" id="chai-target" class="absolute text-3xl transition-all duration-100" style="left:90px;top:65px;">☕</button>
+                </div>
+                <button type="button" id="chai-reset" class="mt-3 px-4 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">Restart</button>
+            `;
+            const target = area.querySelector("#chai-target");
+            const arena = area.querySelector("#chai-arena");
+            target.addEventListener("click", () => {
+                if (timeLeft <= 0) return;
+                score++;
+                area.querySelector("#chai-score").textContent = `Score: ${score}`;
+                target.style.left = `${Math.floor(Math.random() * Math.max(20, arena.clientWidth - 48))}px`;
+                target.style.top = `${Math.floor(Math.random() * Math.max(20, arena.clientHeight - 48))}px`;
+            });
+            catchTimer = setInterval(() => {
+                timeLeft--;
+                const tEl = area.querySelector("#chai-time");
+                if (tEl) tEl.textContent = `Time: ${Math.max(0, timeLeft)}s`;
+                if (timeLeft <= 0) {
+                    stopGameTimers();
+                    target.classList.add("hidden");
+                    arena.innerHTML = `<div class="h-full flex flex-col items-center justify-center"><p class="text-sm font-extrabold text-stone-800">Time Up! 🎉</p><p class="text-xs font-bold text-terracotta mt-1">Final Score: ${score}</p></div>`;
+                }
+            }, 1000);
+            area.querySelector("#chai-reset").addEventListener("click", () => { stopGameTimers(); renderCatchChaiGame(area); });
+        }
+
+        function renderGuessGame(area) {
+            let secret = Math.floor(Math.random() * 50) + 1;
+            let tries = 0;
+            area.innerHTML = `
+                <p class="text-xs font-bold text-stone-700 mb-2 text-center">1 se 50 ke beech ek number guess karein!</p>
+                <div class="flex gap-2 w-full max-w-[220px]">
+                    <input id="guess-input" type="number" min="1" max="50" placeholder="1-50" class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm text-center">
+                    <button type="button" id="guess-btn" class="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-bold">Check</button>
+                </div>
+                <p id="guess-msg" class="text-xs font-semibold text-stone-600 mt-3 text-center">Best of luck! 🍀</p>
+                <button type="button" id="guess-reset" class="mt-3 px-4 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold">New Number</button>
+            `;
+            area.querySelector("#guess-btn").addEventListener("click", () => {
+                const val = Number(area.querySelector("#guess-input").value);
+                if (!val || val < 1 || val > 50) return;
+                tries++;
+                const msg = area.querySelector("#guess-msg");
+                if (val === secret) msg.textContent = `Sahi jawab! ${tries} tries me jeet gaye! 🎉`;
+                else if (val < secret) msg.textContent = `Thoda bada number try karein ↑ (Tries: ${tries})`;
+                else msg.textContent = `Thoda chhota number try karein ↓ (Tries: ${tries})`;
+            });
+            area.querySelector("#guess-reset").addEventListener("click", () => renderGuessGame(area));
+        }
+
+        document.getElementById("open-games-btn").addEventListener("click", () => {
+            document.getElementById("games-modal").classList.remove("hidden");
+            setGameTab(activeGameTab);
+        });
+        const closedGamesBtn = document.getElementById("closed-play-games-btn");
+        if (closedGamesBtn) {
+            closedGamesBtn.addEventListener("click", () => {
+                document.getElementById("games-modal").classList.remove("hidden");
+                setGameTab(activeGameTab);
+            });
+        }
+        document.getElementById("close-games-btn").addEventListener("click", () => {
+            stopGameTimers();
+            document.getElementById("games-modal").classList.add("hidden");
+        });
+        document.querySelectorAll("[data-game-tab]").forEach(btn => {
+            btn.addEventListener("click", () => setGameTab(btn.dataset.gameTab));
         });
 
         // Initialize
