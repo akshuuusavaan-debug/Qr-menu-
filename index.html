@@ -1182,6 +1182,69 @@
             showToast("Wi-Fi Password Copied!");
         });
 
+        // Order / Cart Modal Events
+        document.getElementById("open-cart-btn").addEventListener("click", () => {
+            renderCartModal();
+            document.getElementById("cart-modal").classList.remove("hidden");
+        });
+        document.getElementById("close-cart-btn").addEventListener("click", () => {
+            document.getElementById("cart-modal").classList.add("hidden");
+        });
+
+        const dineInBtn = document.getElementById("order-type-dinein");
+        const parcelBtn = document.getElementById("order-type-parcel");
+        function updateOrderTypeButtons() {
+            const isDineIn = orderType === "Dine-In";
+            dineInBtn.className = `py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                isDineIn
+                    ? "bg-terracotta text-white border-terracotta"
+                    : "bg-stone-50 text-stone-700 border-stone-200 hover:border-terracotta/50"
+            }`;
+            parcelBtn.className = `py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                !isDineIn
+                    ? "bg-terracotta text-white border-terracotta"
+                    : "bg-stone-50 text-stone-700 border-stone-200 hover:border-terracotta/50"
+            }`;
+        }
+        dineInBtn.addEventListener("click", () => {
+            orderType = "Dine-In";
+            updateOrderTypeButtons();
+        });
+        parcelBtn.addEventListener("click", () => {
+            orderType = "Parcel";
+            updateOrderTypeButtons();
+        });
+
+        document.getElementById("copy-order-btn").addEventListener("click", () => {
+            const { count } = getCartSummary();
+            if (count === 0) {
+                showToast("Your cart is empty");
+                return;
+            }
+            const msg = buildOrderMessage();
+            const temp = document.createElement("textarea");
+            temp.value = msg;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            temp.remove();
+            showToast("Order copied!");
+        });
+
+        document.getElementById("whatsapp-order-btn").addEventListener("click", () => {
+            const { count } = getCartSummary();
+            if (count === 0) {
+                showToast("Your cart is empty");
+                return;
+            }
+            const msg = buildOrderMessage();
+            const phone = (settings.whatsapp || "").replace(/\D/g, "");
+            const waUrl = phone
+                ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, "_blank", "noopener,noreferrer");
+        });
+
         // Login & Admin Events (only attached outside Customer-Only Mode)
         if (!isCustomerView) {
             document.getElementById("open-admin-btn").addEventListener("click", () => {
