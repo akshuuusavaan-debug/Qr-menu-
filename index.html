@@ -3,28 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spice & Brew — Digital QR Menu</title>
+    <title>Indian Restaurant QR Menu</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Playfair Display for warm restaurant aesthetic -->
+    <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- QRCode.js Library for client-side QR generation -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QRCode.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['"Playfair Display"', 'serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
-                        cream: '#FAF7F2',
-                        terracotta: '#C25934',
-                        terracottaDark: '#A04322',
-                        spiceAmber: '#D97706',
+                        terracotta: 'var(--primary)',
+                        'terracotta-dark': 'var(--primary-hover)',
                         vegGreen: '#16A34A',
                         nonVegRed: '#DC2626',
                     }
@@ -33,35 +28,68 @@
         }
     </script>
     <style>
+        :root {
+            --bg: #faf6f0;
+            --surface: #ffffff;
+            --surface-2: #f5f0e8;
+            --text: #292524;
+            --text-muted: #78716c;
+            --border: #e7e5e4;
+            --primary: #c25525;
+            --primary-hover: #a3431a;
+            --primary-soft: #fff7ed;
+            --banner-bg: #1c1917;
+            --banner-text: #ffffff;
+            --header-bg: rgba(255, 255, 255, 0.94);
+        }
         body {
-            background-color: #FAF7F2;
-            color: #292524;
+            background-color: var(--bg);
+            color: var(--text);
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
-        /* Hide scrollbars for horizontal category strip */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        /* Theme-aware overrides for existing utility classes */
+        header.bg-white\/95 { background-color: var(--header-bg) !important; border-color: var(--border) !important; }
+        .bg-white { background-color: var(--surface) !important; }
+        .bg-stone-50 { background-color: var(--surface-2) !important; }
+        .bg-amber-50, .bg-amber-50\/50 { background-color: var(--primary-soft) !important; }
+        .text-stone-900, .text-stone-800 { color: var(--text) !important; }
+        .text-stone-500, .text-stone-600, .text-stone-700 { color: var(--text-muted) !important; }
+        .border-stone-200, .border-stone-300 { border-color: var(--border) !important; }
+        .border-amber-200, .border-amber-200\/60 { border-color: var(--primary) !important; opacity: 1; }
+        #wifi-banner {
+            background: var(--banner-bg) !important;
+            color: var(--banner-text) !important;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        #wifi-banner #wifi-name-display { color: var(--banner-text) !important; }
+        input, select, textarea {
+            background-color: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
         }
-        /* Custom animations */
+        .theme-swatch-card {
+            background-color: var(--surface);
+            border: 2px solid var(--border);
+            transition: all 0.2s ease;
+        }
+        .theme-swatch-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+        .theme-swatch-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         @keyframes slideUp {
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
-        .animate-slide-up {
-            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        /* Print styles for QR Table Card */
+        .animate-slide-up { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #qr-print-area, #qr-print-area * {
-                visibility: visible;
-            }
+            body * { visibility: hidden; }
+            #qr-print-area, #qr-print-area * { visibility: visible; }
             #qr-print-area {
                 position: fixed;
                 left: 50%;
@@ -74,35 +102,30 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-24">
+<body class="font-sans antialiased min-h-screen pb-28">
 
-    <!-- Top Restaurant Header -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-orange-100 sticky top-0 z-30 shadow-sm">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
         <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <h1 id="header-restaurant-name" class="font-serif text-xl sm:text-2xl font-bold text-stone-900 truncate">
-                        Masala Craft Café
-                    </h1>
-                    <span id="table-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-                        Table 04
-                    </span>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-terracotta text-white font-extrabold text-sm shrink-0">🍽️</span>
+                    <h1 id="header-name" class="text-base sm:text-lg font-extrabold text-stone-900 truncate">Masala Craft Café</h1>
                 </div>
-                <p id="header-tagline" class="text-xs sm:text-sm text-stone-500 truncate mt-0.5">
-                    Authentic Indian Flavors & Artisan Chai
-                </p>
+                <p id="header-tagline" class="text-xs text-stone-500 truncate mt-0.5">Authentic Indian Flavors & Artisan Chai • <span id="header-table" class="font-semibold text-terracotta">Table 04</span></p>
             </div>
-            <!-- Action Buttons: QR & Admin -->
+
+            <!-- Admin/Manager Actions (Hidden in Customer QR View) -->
             <div id="admin-actions" class="flex items-center gap-2 shrink-0">
-                <button id="open-qr-btn" type="button" title="Generate QR Code"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95">
-                    <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button id="open-qr-btn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-terracotta border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm12 4h.01M16 16h.01M20 16h.01M20 20h.01M16 20h4v-4"/>
                     </svg>
                     <span class="hidden sm:inline">QR Card</span>
                 </button>
-                <button id="open-admin-btn" type="button" title="Staff Login / Manage Menu"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                <button id="open-admin-btn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                     </svg>
@@ -112,449 +135,317 @@
         </div>
     </header>
 
-    <!-- Main Customer Menu View -->
-    <main class="max-w-4xl w-full mx-auto px-4 pt-5 flex-1">
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+
         <!-- Free Wi-Fi / Hotspot Banner -->
-        <div id="wifi-banner" class="mb-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <section id="wifi-banner" class="bg-gradient-to-r from-stone-900 to-stone-800 text-white rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-terracotta/10 text-terracotta flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
-                    </svg>
-                </div>
+                <div class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-lg shrink-0">📶</div>
                 <div class="min-w-0">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Free Wi-Fi / Hotspot</p>
-                    <p class="text-xs sm:text-sm text-stone-800 truncate">
-                        Name: <span id="wifi-name-display" class="font-bold">MasalaCraft_5G</span>
-                        <span class="mx-1.5 text-stone-300">|</span>
-                        Password: <span id="wifi-pass-display" class="font-bold font-mono">chai1234</span>
+                    <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Free Wi-Fi / Hotspot</p>
+                    <p class="text-xs sm:text-sm font-medium truncate">
+                        Network: <span id="wifi-name-display" class="font-bold text-white">MasalaCraft_5G</span>
+                        <span class="mx-1.5 text-stone-400">•</span>
+                        Password: <span id="wifi-pass-display" class="font-bold text-amber-200">chai1234</span>
                     </p>
                 </div>
             </div>
             <button id="copy-wifi-btn" type="button"
-                class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-semibold transition active:scale-95 shrink-0">
+                class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-900 text-xs font-bold transition active:scale-95 shrink-0">
                 Copy Password
             </button>
-        </div>
+        </section>
 
-        <!-- Search & Veg Filter Bar -->
-        <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <!-- Search & Veg Filter -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
-                <svg class="w-5 h-5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
+                <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.64 5.64a7.5 7.5 0 0010.61 10.61z"/>
                 </svg>
                 <input id="search-input" type="text" placeholder="Search paneer, biryani, chai..."
-                    class="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-white border border-stone-200 focus:border-terracotta focus:ring-2 focus:ring-orange-100 outline-none text-sm shadow-sm transition">
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta">
             </div>
-            <button id="veg-only-toggle" type="button"
-                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-sm font-medium text-stone-700 hover:border-green-500 transition shadow-sm shrink-0">
-                <span class="w-4 h-4 rounded-sm border-2 border-vegGreen flex items-center justify-center">
-                    <span class="w-2 h-2 rounded-full bg-vegGreen"></span>
+            <button id="veg-toggle" type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-stone-200 text-sm font-semibold text-stone-700 hover:bg-green-50 transition shrink-0">
+                <span class="w-3.5 h-3.5 rounded-sm border-2 border-vegGreen flex items-center justify-center">
+                    <span class="w-1.5 h-1.5 rounded-full bg-vegGreen"></span>
                 </span>
                 <span>Veg Only</span>
             </button>
         </div>
 
-        <!-- Category Filter Tabs -->
-        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
-            <!-- Dynamically rendered by JS -->
-        </div>
+        <!-- Category Filter Pills -->
+        <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
-        <!-- Menu Item Grid -->
-        <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Dynamically rendered by JS -->
-        </div>
+        <!-- Menu Grid -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
         <!-- Empty State -->
-        <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-stone-200/80 shadow-sm mt-4">
-            <div class="text-4xl mb-3">🍽️</div>
-            <h3 class="text-lg font-semibold text-stone-800">No dishes found</h3>
-            <p class="text-sm text-stone-500 mt-1">Try adjusting your search or switching category tabs.</p>
+        <div id="empty-state" class="hidden text-center py-12 bg-white rounded-2xl border border-stone-200">
+            <p class="text-3xl mb-2">🍽️</p>
+            <p class="font-bold text-stone-800">No dishes found</p>
+            <p class="text-xs text-stone-500 mt-1">Try a different search or category filter.</p>
         </div>
     </main>
 
-    <!-- Floating Bottom Cart Bar -->
-    <div id="floating-cart-bar" class="fixed bottom-4 inset-x-4 max-w-4xl mx-auto z-40 hidden">
-        <button id="open-cart-btn" type="button"
-            class="w-full bg-stone-900 hover:bg-stone-800 text-white rounded-2xl px-5 py-3.5 shadow-xl shadow-stone-900/20 flex items-center justify-between transition active:scale-[0.99] animate-slide-up">
-            <div class="flex items-center gap-3">
-                <span id="cart-bar-count" class="bg-terracotta text-white text-xs font-bold px-2.5 py-1 rounded-xl">
-                    0 items
+    <!-- Floating Cart Bar -->
+    <div id="cart-bar" class="hidden fixed bottom-4 inset-x-0 z-40 px-4">
+        <div class="max-w-4xl mx-auto">
+            <button id="open-cart-btn" type="button"
+                class="w-full bg-terracotta hover:bg-terracotta-dark text-white rounded-2xl px-4 py-3.5 shadow-xl flex items-center justify-between transition active:scale-[0.99] animate-slide-up">
+                <div class="flex items-center gap-3">
+                    <span id="cart-count-badge" class="bg-white text-terracotta font-extrabold text-xs px-2.5 py-1 rounded-lg">0 Items</span>
+                    <span id="cart-total-display" class="font-extrabold text-base">₹0</span>
+                </div>
+                <span class="text-sm font-bold flex items-center gap-1">
+                    View Order <span>→</span>
                 </span>
-                <span class="text-sm font-medium text-stone-200">Total</span>
-                <span id="cart-bar-total" class="text-lg font-bold text-white">₹0</span>
-            </div>
-            <div class="flex items-center gap-1.5 text-sm font-semibold text-amber-300">
-                <span>View Order</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                </svg>
-            </div>
-        </button>
+            </button>
+        </div>
     </div>
 
     <!-- Order Summary / Cart Modal -->
-    <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-cream w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-slide-up">
-            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between">
-                <div>
-                    <h2 class="font-serif text-xl font-bold text-stone-900">Your Order Summary</h2>
-                    <p id="cart-modal-table" class="text-xs text-stone-500">Table 04</p>
-                </div>
-                <button id="close-cart-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
+    <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-stone-900">Your Order</h2>
+                <button id="close-cart-btn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
             </div>
-
-            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
-                <!-- Cart items rendered here -->
-            </div>
-
-            <!-- Customer Note & Totals -->
-            <div class="bg-white border-t border-stone-200 p-5 space-y-4">
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Dine-In / Parcel Toggle -->
                 <div>
-                    <span class="block text-xs font-semibold text-stone-600 mb-1.5">Order Type</span>
+                    <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Order Type</label>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" id="order-type-dinein"
-                            class="py-2 px-3 rounded-xl text-xs font-semibold border transition bg-terracotta text-white border-terracotta">
-                            🍽️ Dine-In (Yahi Khana)
+                            class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition bg-terracotta text-white border-terracotta">
+                            🍽️ Dine-In (Yahi khana h)
                         </button>
                         <button type="button" id="order-type-parcel"
-                            class="py-2 px-3 rounded-xl text-xs font-semibold border transition bg-stone-50 text-stone-700 border-stone-200 hover:border-orange-300">
-                            🛍️ Parcel (Takeaway)
+                            class="py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition bg-stone-50 text-stone-700 border-stone-200 hover:border-terracotta/50">
+                            🛍️ Parcel / Takeaway
                         </button>
                     </div>
                 </div>
 
+                <!-- Cart Items List -->
+                <div id="cart-items-list" class="space-y-3"></div>
+
+                <!-- Cooking Notes -->
                 <div>
-                    <label for="order-note" class="block text-xs font-semibold text-stone-600 mb-1">Special Cooking Instructions (Optional)</label>
-                    <input id="order-note" type="text" placeholder="e.g., Less spicy, extra butter on naan..."
-                        class="w-full px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:border-terracotta outline-none">
+                    <label for="order-notes" class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">Cooking Instructions (Optional)</label>
+                    <textarea id="order-notes" rows="2" placeholder="e.g., Less spicy, no onion, extra chutney..."
+                        class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40"></textarea>
                 </div>
 
-                <div class="space-y-1.5 text-sm">
-                    <div class="flex justify-between text-stone-600">
-                        <span>Subtotal</span>
-                        <span id="cart-subtotal">₹0</span>
-                    </div>
-                    <div class="flex justify-between text-stone-600">
-                        <span>GST (5%)</span>
-                        <span id="cart-gst">₹0</span>
-                    </div>
-                    <div class="flex justify-between font-bold text-base text-stone-900 pt-2 border-t border-stone-100">
-                        <span>Grand Total</span>
-                        <span id="cart-grand-total">₹0</span>
-                    </div>
+                <!-- Totals -->
+                <div class="bg-stone-50 rounded-2xl p-3.5 border border-stone-200 flex items-center justify-between">
+                    <span class="text-sm font-semibold text-stone-600">Total Payable</span>
+                    <span id="cart-modal-total" class="text-xl font-extrabold text-terracotta">₹0</span>
                 </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button id="copy-order-btn" type="button"
-                        class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                        </svg>
-                        Copy Order
-                    </button>
-                    <button id="whatsapp-order-btn" type="button"
-                        class="py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c.02 4.54-3.68 8.23-8.22 8.23z"/>
-                        </svg>
-                        WhatsApp
-                    </button>
-                </div>
+            </div>
+            <div class="p-4 border-t border-stone-200 bg-white grid grid-cols-2 gap-2.5">
+                <button id="copy-order-btn" type="button"
+                    class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-sm font-bold transition">
+                    Copy Order
+                </button>
+                <button id="whatsapp-order-btn" type="button"
+                    class="py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-bold transition">
+                    Send on WhatsApp
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- Admin / Customize Menu Modal -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-cream w-full max-w-2xl rounded-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-2">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h2 class="font-serif text-xl font-bold text-stone-900">Customize Restaurant & Menu</h2>
-                        <span id="role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-stone-900 text-amber-300">
-                            Admin
-                        </span>
-                    </div>
-                    <p id="role-subtitle" class="text-xs text-stone-500">Full access enabled.</p>
+    <!-- Staff Login Modal (Manager / Admin) -->
+    <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-stone-900">Staff Login</h2>
+                <button id="close-login-btn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center font-bold text-stone-600">✕</button>
+            </div>
+            <p class="text-xs text-stone-500 leading-relaxed">
+                Enter your <strong>Manager</strong> or <strong>Admin</strong> password to manage the menu.
+                <br><span class="text-stone-400">Defaults: Admin = <code>admin123</code>, Manager = <code>manager123</code></span>
+            </p>
+            <input id="login-password-input" type="password" placeholder="Enter password"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+            <p id="login-error" class="hidden text-xs text-red-600 font-semibold">Wrong password. Please try again.</p>
+            <button id="login-submit-btn" type="button"
+                class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">
+                Login
+            </button>
+        </div>
+    </div>
+
+    <!-- Manage Panel Modal (Admin / Manager) -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-lg font-extrabold text-stone-900">Manage Menu</h2>
+                    <span id="role-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-terracotta uppercase">Admin</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="logout-btn" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
-                        Logout
-                    </button>
-                    <button id="close-admin-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
+                <div class="flex items-center gap-2">
+                    <button id="logout-btn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">Logout</button>
+                    <button id="close-admin-btn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
                 </div>
             </div>
 
-            <div class="flex-1 overflow-y-auto p-5 space-y-6">
-                <!-- Restaurant Details Section (ADMIN ONLY) -->
-                <section id="admin-settings-section" class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Restaurant Details</h3>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Admin Only</span>
-                    </div>
+            <div class="p-5 overflow-y-auto space-y-6 flex-1">
+                <!-- Add / Edit Dish Form (Manager & Admin) -->
+                <section class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
+                    <h3 id="item-form-title" class="text-sm font-extrabold text-stone-900">Add New Dish</h3>
+                    <input type="hidden" id="edit-item-id">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Restaurant Name</label>
-                            <input id="admin-rest-name" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Table Number</label>
-                            <input id="admin-table-num" type="text" placeholder="e.g., Table 04" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Tagline</label>
-                            <input id="admin-tagline" type="text" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-medium text-stone-600 mb-1">WhatsApp Number (with country code, e.g., 919876543210)</label>
-                            <input id="admin-whatsapp" type="tel" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Wi-Fi / Hotspot Name</label>
-                            <input id="admin-wifi-name" type="text" placeholder="e.g., MasalaCraft_5G" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Wi-Fi / Hotspot Password</label>
-                            <input id="admin-wifi-pass" type="text" placeholder="e.g., chai1234" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
+                        <input id="new-item-name" type="text" placeholder="Dish Name *" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="new-item-price" type="number" placeholder="Base Price (₹) *" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <select id="new-item-category" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                            <option value="Starters">Starters</option>
+                            <option value="Mains">Mains</option>
+                            <option value="Breads & Rice">Breads & Rice</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Desserts">Desserts</option>
+                        </select>
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium cursor-pointer">
+                            <input id="new-item-veg" type="checkbox" checked class="w-4 h-4 accent-green-600">
+                            <span>Vegetarian Dish</span>
+                        </label>
+                    </div>
+                    <input id="new-item-desc" type="text" placeholder="Short description..." class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input id="new-item-image" type="text" placeholder="Image URL (optional)" class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white border border-dashed border-stone-300 text-xs font-semibold text-stone-700 hover:border-terracotta cursor-pointer transition">
+                            <span>Upload Photo</span>
+                            <input id="new-item-file" type="file" accept="image/*" class="hidden">
+                        </label>
+                    </div>
+                    <div id="image-preview-wrap" class="hidden flex items-center gap-3 bg-white p-2 rounded-xl border border-stone-200">
+                        <img id="new-item-image-preview" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover bg-stone-100">
+                        <span class="text-xs text-stone-500 flex-1 truncate">Photo ready to save</span>
+                        <button id="clear-image-btn" type="button" class="text-xs font-bold text-red-600 hover:underline px-2">Remove</button>
+                    </div>
+
+                    <!-- Plate Sizes Toggle (Small / Medium / Big) -->
+                    <div class="bg-white rounded-xl p-3 border border-stone-200 space-y-2">
+                        <label class="flex items-center gap-2 text-xs font-bold text-stone-700 cursor-pointer">
+                            <input id="enable-sizes-checkbox" type="checkbox" class="w-4 h-4 accent-terracotta">
+                            <span>Enable Plate Sizes (Small / Medium / Big)</span>
+                        </label>
+                        <div id="sizes-inputs-row" class="hidden grid grid-cols-3 gap-2 pt-1">
+                            <input id="size-small-price" type="number" placeholder="Small ₹" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs">
+                            <input id="size-medium-price" type="number" placeholder="Medium ₹" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs">
+                            <input id="size-big-price" type="number" placeholder="Big ₹" class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs">
                         </div>
                     </div>
-                    <button id="save-settings-btn" type="button" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold transition">
-                        Save Restaurant Details
-                    </button>
-                </section>
 
-                <!-- Security / Password Settings Section (ADMIN ONLY) -->
-                <section id="admin-security-section" class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Security & Passwords</h3>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Admin Only</span>
-                    </div>
-                    <p class="text-xs text-stone-500">Only Admin can set or change the Admin and Manager passwords.</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Admin Password (Full Power)</label>
-                            <input id="admin-pass-input" type="password" placeholder="Set Admin password" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Manager Password (Menu Edit Only)</label>
-                            <input id="manager-pass-input" type="password" placeholder="Set Manager password" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                    </div>
-                    <button id="save-passwords-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
-                        Update Passwords
-                    </button>
-                </section>
-
-                <!-- Add New Menu Item Form -->
-                <section class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Add New Dish</h3>
-                    <form id="add-item-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input id="edit-item-id" type="hidden" value="">
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Dish Name *</label>
-                            <input id="new-item-name" type="text" required placeholder="e.g., Paneer Tikka" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Price (₹) *</label>
-                            <input id="new-item-price" type="number" min="1" required placeholder="e.g., 260" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Category</label>
-                            <select id="new-item-category" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:border-terracotta outline-none">
-                                <option value="Starters">Starters</option>
-                                <option value="Main Course">Main Course</option>
-                                <option value="Breads & Rice">Breads & Rice</option>
-                                <option value="Beverages">Beverages</option>
-                                <option value="Desserts">Desserts</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Type</label>
-                            <select id="new-item-veg" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:border-terracotta outline-none">
-                                <option value="true">Veg</option>
-                                <option value="false">Non-Veg</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Food Photo URL (Optional)</label>
-                            <input id="new-item-image" type="url" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-3">
-                            <div class="flex-1">
-                                <label class="block text-xs font-medium text-stone-600 mb-1">Or Upload Local Photo (Instant Preview)</label>
-                                <input id="new-item-image-file" type="file" accept="image/*" class="w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-terracotta hover:file:bg-amber-100 cursor-pointer">
-                            </div>
-                            <img id="new-item-image-preview" src="" alt="Preview" class="hidden w-16 h-16 rounded-xl object-cover border border-stone-200 shrink-0">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-medium text-stone-600 mb-1">Short Description</label>
-                            <input id="new-item-desc" type="text" placeholder="Charcoal-grilled cottage cheese marinated in spiced yogurt..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        </div>
-                        <div class="sm:col-span-2 bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2.5">
-                            <label class="flex items-center justify-between gap-2 cursor-pointer">
-                                <div>
-                                    <span class="block text-xs font-bold text-stone-800">Enable Plate Sizes (Small / Medium / Big)</span>
-                                    <span class="block text-[11px] text-stone-500">Manager/Admin can turn sizes ON or OFF for this dish.</span>
-                                </div>
-                                <input id="new-item-sizes-toggle" type="checkbox" class="w-4 h-4 accent-terracotta rounded cursor-pointer">
-                            </label>
-                            <div id="new-item-sizes-fields" class="hidden grid grid-cols-3 gap-2 pt-1">
-                                <div>
-                                    <label class="block text-[11px] font-medium text-stone-600 mb-1">Small (₹)</label>
-                                    <input id="new-item-price-small" type="number" min="1" placeholder="e.g., 160" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs focus:border-terracotta outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-medium text-stone-600 mb-1">Medium (₹)</label>
-                                    <input id="new-item-price-medium" type="number" min="1" placeholder="e.g., 260" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs focus:border-terracotta outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-medium text-stone-600 mb-1">Big (₹)</label>
-                                    <input id="new-item-price-big" type="number" min="1" placeholder="e.g., 380" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-xs focus:border-terracotta outline-none">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sm:col-span-2 flex items-center gap-2">
-                            <button id="submit-item-btn" type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
-                                + Add Dish to Menu
-                            </button>
-                            <button id="cancel-edit-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold transition">
-                                Cancel Edit
-                            </button>
-                        </div>
-                    </form>
-                </section>
-
-                <!-- Manage Existing Items -->
-                <section class="bg-white p-4 rounded-2xl border border-stone-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-stone-800 uppercase tracking-wide">Current Menu Items</h3>
-                        <button id="reset-demo-btn" type="button" class="text-xs text-red-600 hover:underline font-medium">
-                            Reset Demo Menu
-                        </button>
-                    </div>
-                    <div id="admin-items-list" class="divide-y divide-stone-100 max-h-64 overflow-y-auto pr-1">
-                        <!-- Rendered dynamically -->
-                    </div>
-                </section>
-            </div>
-        </div>
-    </div>
-
-    <!-- Staff Login Modal (Admin / Manager) -->
-    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-stone-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-cream w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
-            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between">
-                <div>
-                    <h2 class="font-serif text-xl font-bold text-stone-900">Staff Login</h2>
-                    <p class="text-xs text-stone-500">Only Admin or Manager can edit this menu.</p>
-                </div>
-                <button id="close-login-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-            <form id="login-form" class="p-5 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1.5">Select Role</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="role-select-manager"
-                            class="py-2 px-3 rounded-xl text-xs font-bold border transition bg-terracotta text-white border-terracotta">
-                            Manager
-                        </button>
-                        <button type="button" id="role-select-admin"
-                            class="py-2 px-3 rounded-xl text-xs font-bold border transition bg-white text-stone-700 border-stone-200 hover:border-orange-300">
-                            Admin
-                        </button>
-                    </div>
-                </div>
-                <div>
-                    <label for="login-password-input" class="block text-xs font-semibold text-stone-600 mb-1">Password</label>
-                    <input id="login-password-input" type="password" required placeholder="Enter password..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:border-terracotta focus:ring-2 focus:ring-orange-100 outline-none">
-                </div>
-                <p id="login-error" class="hidden text-xs font-semibold text-red-600">Wrong password. Please try again.</p>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition active:scale-95">
-                    Unlock Panel
-                </button>
-                <p class="text-[11px] text-stone-500 text-center">
-                    Default Demo Passwords — Admin: <span class="font-mono font-semibold text-stone-700">admin123</span> | Manager: <span class="font-mono font-semibold text-stone-700">manager123</span>
-                </p>
-            </form>
-        </div>
-    </div>
-
-    <!-- QR Code Generator Modal -->
-    <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-cream w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between">
-                <div>
-                    <h2 class="font-serif text-xl font-bold text-stone-900">QR Table Card</h2>
-                    <p class="text-xs text-stone-500">Scan to open this menu directly on mobile.</p>
-                </div>
-                <button id="close-qr-btn" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-stone-500">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="p-5 space-y-4">
-                <div>
-                    <label for="qr-url-input" class="block text-xs font-semibold text-stone-600 mb-1">Menu URL</label>
                     <div class="flex gap-2">
-                        <input id="qr-url-input" type="url" placeholder="https://your-cafe-menu.com"
-                            class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm focus:border-terracotta outline-none">
-                        <button id="generate-qr-btn" type="button"
-                            class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold transition">
-                            Update
+                        <button id="save-item-btn" type="button" class="px-4 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-bold transition">Save Dish</button>
+                        <button id="cancel-edit-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-sm font-bold transition">Cancel</button>
+                    </div>
+                </section>
+
+                <!-- Existing Menu Items List -->
+                <section class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-stone-900">Menu Items</h3>
+                        <button id="reset-demo-btn" type="button" class="text-xs font-bold text-red-600 hover:underline">Reset Demo Menu</button>
+                    </div>
+                    <div id="admin-items-list" class="space-y-2"></div>
+                </section>
+
+                <!-- Restaurant Settings (Admin Only) -->
+                <section id="admin-settings-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-stone-900">Restaurant & Wi-Fi Settings (Admin Only)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="setting-name" type="text" placeholder="Restaurant Name" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="setting-tagline" type="text" placeholder="Tagline" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="setting-table" type="text" placeholder="Default Table (e.g., Table 04)" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="setting-whatsapp" type="text" placeholder="WhatsApp No. (with 91)" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="setting-wifi-name" type="text" placeholder="Wi-Fi / Hotspot Name" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="setting-wifi-pass" type="text" placeholder="Wi-Fi Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                    </div>
+                    <button id="save-settings-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">Save Settings</button>
+                </section>
+
+                <!-- Security Passwords (Admin Only) -->
+                <section id="admin-security-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
+                    <h3 class="text-sm font-extrabold text-stone-900">Change Passwords (Admin Only)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="new-admin-pass" type="password" placeholder="New Admin Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                        <input id="new-manager-pass" type="password" placeholder="New Manager Password" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+                    </div>
+                    <button id="save-passwords-btn" type="button" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">Update Passwords</button>
+                </section>
+
+                <!-- Theme Studio (Admin Only) -->
+                <section id="admin-theme-section" class="bg-stone-50 rounded-2xl p-4 border border-stone-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-stone-900">Theme Studio (Admin Only)</h3>
+                            <p class="text-[11px] text-stone-500">Choose a theme for your menu — customers will see this theme automatically.</p>
+                        </div>
+                        <span id="active-theme-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-terracotta">Warm Cream</span>
+                    </div>
+
+                    <div id="theme-swatches-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button id="download-theme-btn" type="button"
+                            class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition">
+                            Download Theme (.json)
                         </button>
+                        <label class="px-3.5 py-2 rounded-xl bg-white border border-stone-300 hover:border-terracotta text-stone-800 text-xs font-bold cursor-pointer transition inline-flex items-center">
+                            <span>Import Theme (.json)</span>
+                            <input id="import-theme-file" type="file" accept="application/json,.json" class="hidden">
+                        </label>
                     </div>
-                </div>
-
-                <!-- Printable Card Preview -->
-                <div id="qr-print-area" class="bg-white rounded-3xl p-6 border-2 border-amber-200 shadow-sm text-center space-y-3">
-                    <p class="text-xs font-bold tracking-[0.2em] uppercase text-terracotta">Scan For Digital Menu</p>
-                    <h3 id="qr-card-name" class="font-serif text-2xl font-bold text-stone-900">Masala Craft Café</h3>
-                    <div class="flex justify-center py-2">
-                        <div id="qrcode" class="p-3 bg-white rounded-2xl border border-stone-200 inline-block"></div>
-                    </div>
-                    <p id="qr-card-table" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
-                        Table 04
-                    </p>
-                    <p class="text-xs text-stone-500">Point your phone camera at the QR code to view menu & order.</p>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button id="download-qr-btn" type="button"
-                        class="py-2.5 px-4 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold transition">
-                        Download QR
-                    </button>
-                    <button id="print-qr-btn" type="button"
-                        class="py-2.5 px-4 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-800 text-sm font-semibold transition">
-                        Print Table Card
-                    </button>
-                </div>
+                </section>
             </div>
         </div>
     </div>
 
-    <!-- Custom Toast Notification (replaces alert()) -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden bg-stone-900 text-white px-4 py-2.5 rounded-2xl text-sm font-medium shadow-xl">
-        Notification
+    <!-- QR Table Card Modal -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-stone-900">Printable QR Card</h2>
+                <button id="close-qr-btn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center font-bold text-stone-600">✕</button>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-stone-500">Menu Link (auto-adds Customer-Only Mode)</label>
+                <div class="flex gap-2">
+                    <input id="qr-url-input" type="text" class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs">
+                    <button id="update-qr-btn" type="button" class="px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-bold">Update</button>
+                </div>
+                <p id="qr-blob-warning" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
+                    Note: This is a temporary <code>blob:</code> preview URL. Replace it with your live hosted URL (e.g., Netlify link) before printing for real hotel tables.
+                </p>
+            </div>
+
+            <div id="qr-print-area" class="bg-amber-50/50 border-2 border-terracotta rounded-2xl p-6 text-center space-y-3">
+                <p id="qr-card-name" class="text-xl font-extrabold text-stone-900">Masala Craft Café</p>
+                <p id="qr-card-table" class="inline-block px-3 py-1 rounded-full bg-terracotta text-white text-xs font-bold">Table 04</p>
+                <div id="qr-code-container" class="flex justify-center py-2"></div>
+                <p class="text-xs font-bold text-stone-600">Scan to View Menu & Order</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="download-qr-btn" type="button" class="py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold">Download PNG</button>
+                <button id="print-qr-btn" type="button" class="py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold">Print Card</button>
+            </div>
+        </div>
     </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-stone-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl"></div>
 
     <script>
-        // Default Restaurant Settings & Demo Menu
+        const FALLBACK_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#F5EFE6"/><text x="120" y="132" text-anchor="middle" font-size="64">🍽️</text></svg>`
+        );
+
         const DEFAULT_SETTINGS = {
             name: "Masala Craft Café",
             tagline: "Authentic Indian Flavors & Artisan Chai",
@@ -570,176 +461,273 @@
             {
                 id: 1,
                 name: "Paneer Tikka Angara",
-                category: "Starters",
                 price: 260,
+                category: "Starters",
                 veg: true,
-                image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
-                description: "Smoky charcoal-grilled cottage cheese cubes marinated in hung curd and Kashmiri spices."
+                available: true,
+                description: "Smoky char-grilled cottage cheese marinated in spiced hung curd.",
+                image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&h=400&fit=crop",
+                sizes: { enabled: true, small: 180, medium: 260, big: 380 }
             },
             {
                 id: 2,
-                name: "Crispy Corn Chaat",
-                category: "Starters",
-                price: 180,
-                veg: true,
-                image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80",
-                description: "Golden fried sweet corn tossed with onions, coriander, lime juice, and tangy chaat masala."
+                name: "Butter Chicken Masala",
+                price: 340,
+                category: "Mains",
+                veg: false,
+                available: true,
+                description: "Tandoori chicken simmered in rich velvety tomato & butter gravy.",
+                image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&h=400&fit=crop",
+                sizes: { enabled: true, small: 220, medium: 340, big: 490 }
             },
             {
                 id: 3,
-                name: "Chicken Malai Kebab",
-                category: "Starters",
-                price: 310,
-                veg: false,
-                image: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=600&q=80",
-                description: "Melt-in-mouth boneless chicken infused with cream cheese, cardamom, and roasted cashew paste."
+                name: "Hyderabadi Veg Biryani",
+                price: 240,
+                category: "Breads & Rice",
+                veg: true,
+                available: true,
+                description: "Fragrant basmati rice slow-cooked with saffron, mint & fresh veggies.",
+                image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&h=400&fit=crop",
+                sizes: { enabled: false }
             },
             {
                 id: 4,
-                name: "Dal Makhani",
-                category: "Main Course",
-                price: 280,
+                name: "Garlic Butter Naan",
+                price: 65,
+                category: "Breads & Rice",
                 veg: true,
-                image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80",
-                description: "Slow-simmered black lentils cooked overnight with butter, cream, and fresh tomato purée."
+                available: true,
+                description: "Soft clay-oven flatbread brushed with roasted garlic & desi butter.",
+                image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=400&fit=crop",
+                sizes: { enabled: false }
             },
             {
                 id: 5,
-                name: "Butter Chicken Masala",
-                category: "Main Course",
-                price: 360,
-                veg: false,
-                image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80",
-                description: "Tandoori chicken simmered in a rich, velvety makhani gravy with fenugreek leaves."
+                name: "Masala Kulhad Chai",
+                price: 45,
+                category: "Beverages",
+                veg: true,
+                available: true,
+                description: "Cardamom, ginger & clove infused strong tea served in clay cup.",
+                image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=400&h=400&fit=crop",
+                sizes: { enabled: false }
             },
             {
                 id: 6,
-                name: "Hyderabadi Veg Biryani",
-                category: "Breads & Rice",
-                price: 290,
-                veg: true,
-                image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80",
-                description: "Fragrant basmati rice layered with spiced seasonal vegetables, saffron, and mint raita."
-            },
-            {
-                id: 7,
-                name: "Garlic Butter Naan",
-                category: "Breads & Rice",
-                price: 65,
-                veg: true,
-                image: "https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=600&q=80",
-                description: "Soft clay-oven flatbread brushed generously with melted butter and roasted garlic."
-            },
-            {
-                id: 8,
-                name: "Kulhad Masala Chai",
-                category: "Beverages",
-                price: 60,
-                veg: true,
-                image: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=600&q=80",
-                description: "Traditional spiced milk tea brewed with fresh ginger, cardamom, and served in an earthen cup."
-            },
-            {
-                id: 9,
-                name: "Mango Lassi",
-                category: "Beverages",
-                price: 120,
-                veg: true,
-                image: "https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=600&q=80",
-                description: "Thick, chilled yogurt smoothie blended with sweet Alphonso mango pulp and pistachios."
-            },
-            {
-                id: 10,
-                name: "Warm Gulab Jamun",
+                name: "Gulab Jamun",
+                price: 95,
                 category: "Desserts",
-                price: 110,
                 veg: true,
-                image: "https://images.unsplash.com/photo-1589119908995-c6838fa146e7?auto=format&fit=crop&w=600&q=80",
-                description: "Two soft khoya dumplings soaked in rose-cardamom sugar syrup, served warm."
-            },
-            {
-                id: 11,
-                name: "Kesar Pistachio Kulfi",
-                category: "Desserts",
-                price: 140,
-                veg: true,
-                image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80",
-                description: "Dense, slow-reduced traditional Indian ice cream topped with saffron strands and nuts."
+                available: true,
+                description: "Warm golden khoya dumplings soaked in rose & saffron syrup.",
+                image: "https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?w=400&h=400&fit=crop",
+                sizes: { enabled: false }
             }
         ];
 
-        const CATEGORIES = ["All", "Starters", "Main Course", "Breads & Rice", "Beverages", "Desserts"];
-        const FALLBACK_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
-                <rect width="400" height="300" fill="#FDE68A" fill-opacity="0.35"/>
-                <circle cx="200" cy="145" r="56" fill="#C25934" fill-opacity="0.14"/>
-                <text x="200" y="160" font-size="48" text-anchor="middle">🍽️</text>
-                <text x="200" y="218" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#78716C" text-anchor="middle">Freshly Prepared</text>
-            </svg>`
-        );
+        const CATEGORIES = ["All", "Starters", "Mains", "Breads & Rice", "Beverages", "Desserts"];
+
+        const BUILT_IN_THEMES = {
+            warm_cream: {
+                id: "warm_cream",
+                name: "Warm Cream",
+                desc: "Classic café orange & cream",
+                vars: {
+                    "--bg": "#faf6f0",
+                    "--surface": "#ffffff",
+                    "--surface-2": "#f5f0e8",
+                    "--text": "#292524",
+                    "--text-muted": "#78716c",
+                    "--border": "#e7e5e4",
+                    "--primary": "#c25525",
+                    "--primary-hover": "#a3431a",
+                    "--primary-soft": "#fff7ed",
+                    "--banner-bg": "#1c1917",
+                    "--banner-text": "#ffffff",
+                    "--header-bg": "rgba(255, 255, 255, 0.94)"
+                }
+            },
+            royal_dark: {
+                id: "royal_dark",
+                name: "Royal Dark",
+                desc: "Luxury dark slate & gold",
+                vars: {
+                    "--bg": "#0f172a",
+                    "--surface": "#1e293b",
+                    "--surface-2": "#334155",
+                    "--text": "#f8fafc",
+                    "--text-muted": "#cbd5e1",
+                    "--border": "#334155",
+                    "--primary": "#d97706",
+                    "--primary-hover": "#b45309",
+                    "--primary-soft": "rgba(217, 119, 6, 0.18)",
+                    "--banner-bg": "#020617",
+                    "--banner-text": "#f8fafc",
+                    "--header-bg": "rgba(15, 23, 42, 0.94)"
+                }
+            },
+            fresh_mint: {
+                id: "fresh_mint",
+                name: "Fresh Mint",
+                desc: "Crisp green & clean white",
+                vars: {
+                    "--bg": "#f0fdf4",
+                    "--surface": "#ffffff",
+                    "--surface-2": "#dcfce7",
+                    "--text": "#14532d",
+                    "--text-muted": "#4d7c0f",
+                    "--border": "#bbf7d0",
+                    "--primary": "#16a34a",
+                    "--primary-hover": "#15803d",
+                    "--primary-soft": "#dcfce7",
+                    "--banner-bg": "#14532d",
+                    "--banner-text": "#ffffff",
+                    "--header-bg": "rgba(255, 255, 255, 0.94)"
+                }
+            },
+            ocean_blue: {
+                id: "ocean_blue",
+                name: "Ocean Blue",
+                desc: "Modern navy & sky blue",
+                vars: {
+                    "--bg": "#f0f9ff",
+                    "--surface": "#ffffff",
+                    "--surface-2": "#e0f2fe",
+                    "--text": "#0c4a6e",
+                    "--text-muted": "#475569",
+                    "--border": "#bae6fd",
+                    "--primary": "#0284c7",
+                    "--primary-hover": "#0369a1",
+                    "--primary-soft": "#e0f2fe",
+                    "--banner-bg": "#0c4a6e",
+                    "--banner-text": "#ffffff",
+                    "--header-bg": "rgba(255, 255, 255, 0.94)"
+                }
+            },
+            berry_rose: {
+                id: "berry_rose",
+                name: "Berry Rose",
+                desc: "Stylish plum & soft blush",
+                vars: {
+                    "--bg": "#fff1f2",
+                    "--surface": "#ffffff",
+                    "--surface-2": "#ffe4e6",
+                    "--text": "#4c0519",
+                    "--text-muted": "#881337",
+                    "--border": "#fecdd3",
+                    "--primary": "#e11d48",
+                    "--primary-hover": "#be123c",
+                    "--primary-soft": "#ffe4e6",
+                    "--banner-bg": "#4c0519",
+                    "--banner-text": "#ffffff",
+                    "--header-bg": "rgba(255, 255, 255, 0.94)"
+                }
+            }
+        };
+
+        function applyTheme(themeObj, persist = true) {
+            if (!themeObj || !themeObj.vars) return;
+            activeTheme = themeObj;
+            const root = document.documentElement;
+            Object.entries(themeObj.vars).forEach(([k, v]) => {
+                root.style.setProperty(k, v);
+            });
+            const badge = document.getElementById("active-theme-badge");
+            if (badge) badge.textContent = themeObj.name || "Custom Theme";
+            if (persist) saveToStorage("qr_menu_theme", themeObj);
+            if (document.getElementById("theme-swatches-grid")) {
+                renderThemeSwatches();
+            }
+        }
+
+        function renderThemeSwatches() {
+            const grid = document.getElementById("theme-swatches-grid");
+            if (!grid) return;
+            grid.innerHTML = Object.values(BUILT_IN_THEMES).map(t => {
+                const isActive = activeTheme && activeTheme.id === t.id;
+                return `
+                    <button type="button" data-theme-id="${t.id}"
+                        class="theme-swatch-card ${isActive ? "active" : ""} rounded-2xl p-3 text-left flex items-center gap-3 w-full">
+                        <span class="w-10 h-10 rounded-xl shrink-0 border border-black/10 flex items-center justify-center overflow-hidden"
+                            style="background: linear-gradient(135deg, ${t.vars["--bg"]} 50%, ${t.vars["--primary"]} 50%);">
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block text-xs font-extrabold text-stone-900 truncate">${escapeHtml(t.name)}</span>
+                            <span class="block text-[11px] text-stone-500 truncate">${escapeHtml(t.desc)}</span>
+                        </span>
+                        ${isActive ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-terracotta text-white shrink-0">Active</span>` : ""}
+                    </button>
+                `;
+            }).join("");
+
+            grid.querySelectorAll("[data-theme-id]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (currentRole !== "admin") return;
+                    const chosen = BUILT_IN_THEMES[btn.dataset.themeId];
+                    if (!chosen) return;
+                    applyTheme(chosen, true);
+                    showToast(`Theme applied: ${chosen.name}`);
+                });
+            });
+        }
+
+        // URL params & Customer-Only Mode
+        const urlParams = new URLSearchParams(window.location.search);
+        const isCustomerView = urlParams.get("view") === "customer";
+        const tableOverride = urlParams.get("table");
+
+        // Storage & Utility Helpers
+        function loadFromStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return structuredClone(fallback);
+                const parsed = JSON.parse(raw);
+                if (fallback && typeof fallback === "object" && !Array.isArray(fallback)) {
+                    return { ...structuredClone(fallback), ...parsed };
+                }
+                return parsed;
+            } catch {
+                return structuredClone(fallback);
+            }
+        }
 
         function saveToStorage(key, value) {
             try {
                 localStorage.setItem(key, JSON.stringify(value));
-            } catch (e) {
-                showToast("Could not save locally.");
-            }
-        }
-
-        function loadFromStorage(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch (e) {
-                return fallback;
+            } catch {
+                // Ignore storage quota errors
             }
         }
 
         function escapeHtml(str) {
-            return String(str ?? "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+            return String(str ?? "").replace(/[&<>"']/g, m => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[m]));
         }
 
-        // Application State
-        const urlParams = new URLSearchParams(window.location.search);
-        const isCustomerMode = urlParams.get("view") === "customer";
-        const urlTable = urlParams.get("table");
-
-        let settings = loadFromStorage("qrMenu_settings", { ...DEFAULT_SETTINGS });
-        if (!settings.adminPassword) settings.adminPassword = DEFAULT_SETTINGS.adminPassword;
-        if (!settings.managerPassword) settings.managerPassword = DEFAULT_SETTINGS.managerPassword;
-        if (urlTable) {
-            settings.table = urlTable;
-        }
-        let menuItems = loadFromStorage("qrMenu_items", DEFAULT_MENU.map(item => ({ ...item })));
-        let cart = {};
-        let selectedSizes = {}; // { [itemId]: "Small" | "Medium" | "Big" }
-        let activeCategory = "All";
-        let vegOnly = false;
-        let searchQuery = "";
-        let orderType = "Dine-In";
-        let currentRole = null; // null | "manager" | "admin"
-        let selectedLoginRole = "manager";
-
-        // Size / Cart Key Helpers
-        function getCartKey(itemId, size) {
-            return size ? `${itemId}__${size}` : String(itemId);
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
         }
 
-        function parseCartKey(key) {
-            const [idStr, size] = String(key).split("__");
-            return { itemId: Number(idStr), size: size || null };
-        }
-
+        // Plate Sizes & Cart Key Helpers
         function getAvailableSizes(item) {
-            if (!item || !item.sizesEnabled || !item.sizes) return [];
-            return ["Small", "Medium", "Big"]
-                .filter(label => Number(item.sizes[label]) > 0)
-                .map(label => ({ label, price: Number(item.sizes[label]) }));
+            if (!item || !item.sizes || !item.sizes.enabled) return [];
+            const list = [];
+            if (Number(item.sizes.small) > 0) list.push({ label: "Small", price: Number(item.sizes.small) });
+            if (Number(item.sizes.medium) > 0) list.push({ label: "Medium", price: Number(item.sizes.medium) });
+            if (Number(item.sizes.big) > 0) list.push({ label: "Big", price: Number(item.sizes.big) });
+            return list;
         }
 
         function getActiveSize(item) {
@@ -749,89 +737,101 @@
             return sizes.find(s => s.label === chosen) || sizes[0];
         }
 
-        function getItemPriceForSize(item, sizeLabel) {
-            if (sizeLabel && item.sizesEnabled && item.sizes && Number(item.sizes[sizeLabel]) > 0) {
-                return Number(item.sizes[sizeLabel]);
+        function getCartKey(id, sizeLabel) {
+            return sizeLabel ? `${id}__${sizeLabel}` : `${id}`;
+        }
+
+        function parseCartKey(key) {
+            const parts = String(key).split("__");
+            return { id: Number(parts[0]), sizeLabel: parts[1] || null };
+        }
+
+        function getCartItemPrice(item, sizeLabel) {
+            if (sizeLabel) {
+                const found = getAvailableSizes(item).find(s => s.label === sizeLabel);
+                if (found) return found.price;
             }
             return Number(item.price) || 0;
         }
-        // Toast Helper
-        let toastTimer;
-        function showToast(msg) {
-            const toast = document.getElementById("toast");
-            toast.textContent = msg;
-            toast.classList.remove("hidden");
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add("hidden");
-            }, 2400);
+
+        // State
+        let settings = loadFromStorage("qr_menu_settings", DEFAULT_SETTINGS);
+        let menuItems = loadFromStorage("qr_menu_items", DEFAULT_MENU);
+        let activeTheme = loadFromStorage("qr_menu_theme", BUILT_IN_THEMES.warm_cream);
+        let cart = {};
+        let selectedSizes = {};
+        let activeCategory = "All";
+        let vegOnly = false;
+        let searchQuery = "";
+        let orderType = "Dine-In";
+        let currentRole = null; // null | "manager" | "admin"
+
+        if (tableOverride) {
+            settings.table = tableOverride;
         }
 
-        // Render Header & Settings
+        // Strict Customer-Only Mode: remove admin/QR controls from DOM
+        if (isCustomerView) {
+            ["admin-actions", "admin-modal", "login-modal", "qr-modal"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            });
+        }
+
         function renderHeader() {
-            document.getElementById("header-restaurant-name").textContent = settings.name;
-            document.getElementById("header-tagline").textContent = settings.tagline;
-            document.getElementById("table-badge").textContent = settings.table;
-            document.getElementById("cart-modal-table").textContent = settings.table;
-            document.getElementById("qr-card-name").textContent = settings.name;
-            document.getElementById("qr-card-table").textContent = settings.table;
-
-            // Update Wi-Fi / Hotspot banner
-            const wifiBanner = document.getElementById("wifi-banner");
-            const hasWifi = (settings.wifiName || "").trim() || (settings.wifiPass || "").trim();
-            if (wifiBanner) {
-                wifiBanner.classList.toggle("hidden", !hasWifi);
-                document.getElementById("wifi-name-display").textContent = settings.wifiName || "N/A";
-                document.getElementById("wifi-pass-display").textContent = settings.wifiPass || "No Password";
+            document.getElementById("header-name").textContent = settings.name || DEFAULT_SETTINGS.name;
+            const taglineEl = document.getElementById("header-tagline");
+            if (taglineEl) {
+                taglineEl.innerHTML = `${escapeHtml(settings.tagline || "")} • <span id="header-table" class="font-semibold text-terracotta">${escapeHtml(settings.table || "Table 01")}</span>`;
             }
-
-            // Hide Admin & QR buttons when opened by customer via QR scan
-            const adminActions = document.getElementById("admin-actions");
-            if (adminActions) {
-                adminActions.classList.toggle("hidden", isCustomerMode);
+            const wifiBanner = document.getElementById("wifi-banner");
+            if (wifiBanner) {
+                if (settings.wifiName || settings.wifiPass) {
+                    wifiBanner.classList.remove("hidden");
+                    document.getElementById("wifi-name-display").textContent = settings.wifiName || "Free Wi-Fi";
+                    document.getElementById("wifi-pass-display").textContent = settings.wifiPass || "No Password";
+                } else {
+                    wifiBanner.classList.add("hidden");
+                }
             }
         }
 
-        // Render Category Filter Tabs
         function renderCategories() {
-            const container = document.getElementById("category-tabs");
+            const container = document.getElementById("category-pills");
+            if (!container) return;
             container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = cat === activeCategory;
+                const active = cat === activeCategory;
                 return `
-                    <button type="button" data-category="${escapeHtml(cat)}"
-                        class="px-4 py-2 rounded-2xl text-sm font-semibold whitespace-nowrap transition shrink-0 ${
-                            isActive
-                                ? "bg-terracotta text-white shadow-sm"
-                                : "bg-white text-stone-700 border border-stone-200 hover:border-orange-300"
+                    <button type="button" data-cat="${escapeHtml(cat)}"
+                        class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap border transition ${
+                            active
+                                ? "bg-terracotta text-white border-terracotta shadow-sm"
+                                : "bg-white text-stone-700 border-stone-200 hover:border-terracotta/50"
                         }">
                         ${escapeHtml(cat)}
                     </button>
                 `;
             }).join("");
-
-            container.querySelectorAll("button").forEach(btn => {
+            container.querySelectorAll("[data-cat]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    activeCategory = btn.dataset.category;
+                    activeCategory = btn.dataset.cat;
                     renderCategories();
                     renderMenu();
                 });
             });
         }
 
-        // Render Menu Items Grid
         function renderMenu() {
             const grid = document.getElementById("menu-grid");
             const emptyState = document.getElementById("empty-state");
-            const q = searchQuery.trim().toLowerCase();
-
             const filtered = menuItems.filter(item => {
-                const matchesCategory = activeCategory === "All" || item.category === activeCategory;
-                const matchesVeg = !vegOnly || item.veg;
-                const matchesSearch = !q ||
-                    item.name.toLowerCase().includes(q) ||
-                    (item.description || "").toLowerCase().includes(q) ||
-                    item.category.toLowerCase().includes(q);
-                return matchesCategory && matchesVeg && matchesSearch;
+                if (activeCategory !== "All" && item.category !== activeCategory) return false;
+                if (vegOnly && !item.veg) return false;
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    if (!item.name.toLowerCase().includes(q) && !(item.description || "").toLowerCase().includes(q)) return false;
+                }
+                return true;
             });
 
             if (filtered.length === 0) {
@@ -839,8 +839,8 @@
                 emptyState.classList.remove("hidden");
                 return;
             }
-
             emptyState.classList.add("hidden");
+
             grid.innerHTML = filtered.map(item => {
                 const isAvailable = item.available !== false;
                 const sizes = getAvailableSizes(item);
@@ -850,18 +850,19 @@
                 const cartKey = getCartKey(item.id, activeSizeLabel);
                 const qty = cart[cartKey] || 0;
                 const imgSrc = item.image || FALLBACK_IMAGE;
+
                 return `
-                    <div class="bg-white rounded-3xl p-3.5 border border-stone-200/80 shadow-sm ${isAvailable ? "hover:shadow-md" : "opacity-65"} transition flex gap-3.5">
-                        <div class="relative w-28 h-28 shrink-0 rounded-2xl overflow-hidden bg-stone-100">
+                    <div class="bg-white rounded-2xl p-3 border border-stone-200 shadow-sm ${isAvailable ? "hover:shadow-md" : "opacity-65"} transition flex gap-3.5">
+                        <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-stone-100">
                             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}"
                                 loading="lazy"
                                 onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
                                 class="w-full h-full object-cover ${isAvailable ? "" : "grayscale"}">
-                            <span class="absolute top-2 left-2 w-4 h-4 rounded-sm bg-white/95 border-2 ${item.veg ? "border-vegGreen" : "border-nonVegRed"} flex items-center justify-center shadow-sm">
+                            <span class="absolute top-1.5 left-1.5 w-4 h-4 rounded-sm bg-white/95 border ${item.veg ? "border-vegGreen" : "border-nonVegRed"} flex items-center justify-center shadow-sm">
                                 <span class="w-2 h-2 rounded-full ${item.veg ? "bg-vegGreen" : "bg-nonVegRed"}"></span>
                             </span>
                             ${isAvailable ? "" : `
-                                <span class="absolute inset-x-0 bottom-0 bg-stone-900/80 text-white text-[10px] font-bold text-center py-1 uppercase tracking-wider">
+                                <span class="absolute inset-x-0 bottom-0 bg-stone-900/80 text-white text-[10px] font-bold text-center py-0.5 uppercase tracking-wide">
                                     Out of Stock
                                 </span>
                             `}
@@ -869,18 +870,18 @@
                         <div class="flex-1 min-w-0 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-start justify-between gap-2">
-                                    <h3 class="font-semibold text-stone-900 text-sm sm:text-base leading-snug line-clamp-1">${escapeHtml(item.name)}</h3>
-                                    <span class="font-bold text-stone-900 text-sm sm:text-base shrink-0">₹${displayPrice}</span>
+                                    <h3 class="font-bold text-stone-900 text-sm sm:text-base leading-tight line-clamp-1">${escapeHtml(item.name)}</h3>
+                                    <span class="font-bold text-terracotta text-sm sm:text-base shrink-0">₹${displayPrice}</span>
                                 </div>
                                 <p class="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(item.description || "")}</p>
                                 ${sizes.length > 0 && isAvailable ? `
                                     <div class="flex flex-wrap gap-1.5 mt-2">
                                         ${sizes.map(s => `
                                             <button type="button" data-select-size="${item.id}" data-size-label="${s.label}"
-                                                class="px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${
+                                                class="px-2 py-0.5 rounded-lg text-[11px] font-semibold border transition ${
                                                     s.label === activeSizeLabel
                                                         ? "bg-terracotta text-white border-terracotta"
-                                                        : "bg-stone-50 text-stone-600 border-stone-200 hover:border-orange-300"
+                                                        : "bg-stone-50 text-stone-700 border-stone-200 hover:border-terracotta/50"
                                                 }">
                                                 ${s.label} • ₹${s.price}
                                             </button>
@@ -888,22 +889,20 @@
                                     </div>
                                 ` : ""}
                             </div>
-                            <div class="flex items-center justify-between mt-3">
-                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-100">${escapeHtml(item.category)}</span>
+                            <div class="flex items-center justify-between mt-2.5">
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60">${escapeHtml(item.category)}</span>
                                 ${!isAvailable ? `
-                                    <span class="px-2.5 py-1 rounded-xl bg-stone-100 text-stone-500 border border-stone-200 text-xs font-bold">
-                                        Out of Stock
-                                    </span>
+                                    <span class="px-2.5 py-1 rounded-xl bg-stone-100 text-stone-500 border border-stone-200 text-[11px] font-semibold">Out of Stock</span>
                                 ` : qty === 0 ? `
                                     <button type="button" data-add="${escapeHtml(cartKey)}"
-                                        class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-terracotta hover:text-white text-terracotta border border-amber-200 hover:border-terracotta text-xs font-bold transition active:scale-95">
+                                        class="px-3.5 py-1.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold shadow-sm transition active:scale-95">
                                         + Add
                                     </button>
                                 ` : `
-                                    <div class="inline-flex items-center gap-2 bg-stone-900 text-white rounded-xl px-2 py-1">
-                                        <button type="button" data-dec="${escapeHtml(cartKey)}" class="w-5 h-5 flex items-center justify-center font-bold hover:text-amber-300">−</button>
-                                        <span class="text-xs font-bold min-w-[16px] text-center">${qty}</span>
-                                        <button type="button" data-inc="${escapeHtml(cartKey)}" class="w-5 h-5 flex items-center justify-center font-bold hover:text-amber-300">+</button>
+                                    <div class="inline-flex items-center gap-2.5 bg-stone-900 text-white rounded-xl px-2 py-1">
+                                        <button type="button" data-dec="${escapeHtml(cartKey)}" class="w-5 h-5 flex items-center justify-center text-sm font-bold hover:text-amber-300">−</button>
+                                        <span class="text-xs font-bold min-w-[14px] text-center">${qty}</span>
+                                        <button type="button" data-inc="${escapeHtml(cartKey)}" class="w-5 h-5 flex items-center justify-center text-sm font-bold hover:text-amber-300">+</button>
                                     </div>
                                 `}
                             </div>
@@ -914,13 +913,11 @@
 
             grid.querySelectorAll("[data-select-size]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    const id = Number(btn.dataset.selectSize);
-                    selectedSizes[id] = btn.dataset.sizeLabel;
+                    selectedSizes[btn.dataset.selectSize] = btn.dataset.sizeLabel;
                     renderMenu();
                 });
             });
-
-            grid.querySelectorAll("[data-add], [data-inc]").forEach(btn => {
+            grid.querySelectorAll("[data-add],[data-inc]").forEach(btn => {
                 btn.addEventListener("click", () => {
                     const key = btn.dataset.add || btn.dataset.inc;
                     cart[key] = (cart[key] || 0) + 1;
@@ -928,587 +925,467 @@
                     renderCartBar();
                 });
             });
-
             grid.querySelectorAll("[data-dec]").forEach(btn => {
                 btn.addEventListener("click", () => {
                     const key = btn.dataset.dec;
-                    if (cart[key] > 1) {
-                        cart[key] -= 1;
-                    } else {
-                        delete cart[key];
-                    }
+                    if (cart[key] > 1) cart[key]--;
+                    else delete cart[key];
                     renderMenu();
                     renderCartBar();
                 });
             });
         }
 
-        // Cart Helpers
-        function getCartTotals() {
+        function getCartSummary() {
             let count = 0;
-            let subtotal = 0;
+            let total = 0;
+            const entries = [];
             for (const [key, qty] of Object.entries(cart)) {
-                const { itemId, size } = parseCartKey(key);
-                const item = menuItems.find(i => i.id === itemId);
-                if (item && qty > 0) {
-                    count += qty;
-                    subtotal += getItemPriceForSize(item, size) * qty;
-                }
+                const { id, sizeLabel } = parseCartKey(key);
+                const item = menuItems.find(m => m.id === id);
+                if (!item || item.available === false) continue;
+                const price = getCartItemPrice(item, sizeLabel);
+                count += qty;
+                total += price * qty;
+                entries.push({ key, item, sizeLabel, price, qty });
             }
-            const gst = Math.round(subtotal * 0.05);
-            return { count, subtotal, gst, grandTotal: subtotal + gst };
+            return { count, total, entries };
         }
 
         function renderCartBar() {
-            const bar = document.getElementById("floating-cart-bar");
-            const { count, grandTotal } = getCartTotals();
+            const { count, total } = getCartSummary();
+            const bar = document.getElementById("cart-bar");
             if (count === 0) {
                 bar.classList.add("hidden");
                 return;
             }
             bar.classList.remove("hidden");
-            document.getElementById("cart-bar-count").textContent = `${count} ${count === 1 ? "item" : "items"}`;
-            document.getElementById("cart-bar-total").textContent = `₹${grandTotal}`;
+            document.getElementById("cart-count-badge").textContent = `${count} Item${count > 1 ? "s" : ""}`;
+            document.getElementById("cart-total-display").textContent = `₹${total}`;
         }
 
         function renderCartModal() {
-            const container = document.getElementById("cart-items-container");
-            const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+            const { total, entries } = getCartSummary();
+            const list = document.getElementById("cart-items-list");
+            document.getElementById("cart-modal-total").textContent = `₹${total}`;
             if (entries.length === 0) {
-                container.innerHTML = `<p class="text-center text-stone-500 py-8 text-sm">Your order is empty. Add some delicious dishes!</p>`;
-            } else {
-                container.innerHTML = entries.map(([key, qty]) => {
-                    const { itemId, size } = parseCartKey(key);
-                    const item = menuItems.find(i => i.id === itemId);
-                    if (!item) return "";
-                    const unitPrice = getItemPriceForSize(item, size);
-                    const thumbSrc = item.image || FALLBACK_IMAGE;
-                    return `
-                        <div class="bg-white rounded-2xl p-3 border border-stone-200 flex items-center justify-between gap-3">
-                            <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(item.name)}"
-                                onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-                                class="w-12 h-12 rounded-xl object-cover shrink-0 border border-stone-200">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-sm border ${item.veg ? "border-vegGreen" : "border-nonVegRed"} flex items-center justify-center shrink-0">
-                                        <span class="w-1.5 h-1.5 rounded-full ${item.veg ? "bg-vegGreen" : "bg-nonVegRed"}"></span>
-                                    </span>
-                                    <h4 class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(item.name)}${size ? ` <span class="text-xs font-medium text-terracotta">(${escapeHtml(size)} Plate)</span>` : ""}</h4>
-                                </div>
-                                <p class="text-xs text-stone-500 mt-0.5">₹${unitPrice} × ${qty} = ₹${unitPrice * qty}</p>
-                            </div>
-                            <div class="inline-flex items-center gap-2 bg-stone-100 rounded-xl px-2 py-1">
-                                <button type="button" data-cart-dec="${escapeHtml(key)}" class="w-6 h-6 font-bold text-stone-700 hover:text-terracotta">−</button>
-                                <span class="text-xs font-bold min-w-[16px] text-center">${qty}</span>
-                                <button type="button" data-cart-inc="${escapeHtml(key)}" class="w-6 h-6 font-bold text-stone-700 hover:text-terracotta">+</button>
-                            </div>
-                        </div>
-                    `;
-                }).join("");
-
-                container.querySelectorAll("[data-cart-inc]").forEach(btn => {
-                    btn.addEventListener("click", () => {
-                        const key = btn.dataset.cartInc;
-                        cart[key] = (cart[key] || 0) + 1;
-                        renderCartModal();
-                        renderCartBar();
-                        renderMenu();
-                    });
-                });
-                container.querySelectorAll("[data-cart-dec]").forEach(btn => {
-                    btn.addEventListener("click", () => {
-                        const key = btn.dataset.cartDec;
-                        if (cart[key] > 1) cart[key] -= 1;
-                        else delete cart[key];
-                        renderCartModal();
-                        renderCartBar();
-                        renderMenu();
-                    });
-                });
+                list.innerHTML = `<p class="text-sm text-stone-500 text-center py-6">Your cart is empty.</p>`;
+                return;
             }
-
-            const { subtotal, gst, grandTotal } = getCartTotals();
-            document.getElementById("cart-subtotal").textContent = `₹${subtotal}`;
-            document.getElementById("cart-gst").textContent = `₹${gst}`;
-            document.getElementById("cart-grand-total").textContent = `₹${grandTotal}`;
+            list.innerHTML = entries.map(({ key, item, sizeLabel, price, qty }) => `
+                <div class="flex items-center gap-3 bg-white border border-stone-200 rounded-xl p-2.5">
+                    <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="${escapeHtml(item.name)}"
+                        onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+                        class="w-12 h-12 rounded-lg object-cover shrink-0 bg-stone-100">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-stone-900 truncate">${escapeHtml(item.name)}${sizeLabel ? ` (${sizeLabel})` : ""}</p>
+                        <p class="text-xs font-semibold text-terracotta">₹${price} × ${qty} = ₹${price * qty}</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-stone-100 rounded-lg px-2 py-1">
+                        <button type="button" data-cart-dec="${escapeHtml(key)}" class="font-bold text-stone-700 px-1">−</button>
+                        <span class="text-xs font-bold">${qty}</span>
+                        <button type="button" data-cart-inc="${escapeHtml(key)}" class="font-bold text-stone-700 px-1">+</button>
+                    </div>
+                </div>
+            `).join("");
+            list.querySelectorAll("[data-cart-inc]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const k = btn.dataset.cartInc;
+                    cart[k] = (cart[k] || 0) + 1;
+                    renderMenu(); renderCartBar(); renderCartModal();
+                });
+            });
+            list.querySelectorAll("[data-cart-dec]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const k = btn.dataset.cartDec;
+                    if (cart[k] > 1) cart[k]--; else delete cart[k];
+                    renderMenu(); renderCartBar(); renderCartModal();
+                });
+            });
         }
 
         function buildOrderMessage() {
-            const note = document.getElementById("order-note").value.trim();
-            const { subtotal, gst, grandTotal } = getCartTotals();
+            const { total, entries } = getCartSummary();
+            const notes = document.getElementById("order-notes").value.trim();
             const lines = [
-                `*New Order — ${settings.name}*`,
-                `Order Type: *${orderType === "Parcel" ? "Parcel / Takeaway" : "Dine-In (Yahi Khana)"}*`,
-                `Table: ${orderType === "Parcel" ? "N/A (Parcel)" : settings.table}`,
-                `-------------------------`
+                `🍽️ *New Order - ${settings.name}*`,
+                `📦 *Order Type:* ${orderType}`,
+                `🪑 *Table:* ${orderType === "Parcel" ? "N/A (Parcel)" : settings.table}`,
+                `---------------------------`
             ];
-            for (const [key, qty] of Object.entries(cart)) {
-                const { itemId, size } = parseCartKey(key);
-                const item = menuItems.find(i => i.id === itemId);
-                if (item && qty > 0) {
-                    const unitPrice = getItemPriceForSize(item, size);
-                    const sizeText = size ? ` (${size} Plate)` : "";
-                    lines.push(`${qty}x ${item.name}${sizeText} — ₹${unitPrice * qty}`);
-                    if (item.image && /^https?:\/\//i.test(item.image)) {
-                        lines.push(`Photo: ${item.image}`);
-                    }
+            entries.forEach(({ item, sizeLabel, price, qty }) => {
+                lines.push(`• ${qty}x ${item.name}${sizeLabel ? ` (${sizeLabel} Plate)` : ""} — ₹${price * qty}`);
+                if (item.image && item.image.startsWith("http")) {
+                    lines.push(`  Photo: ${item.image}`);
                 }
-            }
-            lines.push(`-------------------------`);
-            lines.push(`Subtotal: ₹${subtotal}`);
-            lines.push(`GST (5%): ₹${gst}`);
-            lines.push(`*Grand Total: ₹${grandTotal}*`);
-            if (note) lines.push(`Note: ${note}`);
+            });
+            lines.push(`---------------------------`);
+            lines.push(`💰 *Total:* ₹${total}`);
+            if (notes) lines.push(`📝 *Notes:* ${notes}`);
             return lines.join("\n");
         }
 
-        // QR Code Generator Helper
-        function generateQRCode(url) {
-            const qrContainer = document.getElementById("qrcode");
-            qrContainer.innerHTML = "";
-            if (typeof QRCode === "undefined") {
-                qrContainer.innerHTML = `<p class="text-xs text-red-600 p-4">QR library failed to load.</p>`;
-                return;
-            }
-            new QRCode(qrContainer, {
-                text: url || window.location.href,
-                width: 180,
-                height: 180,
-                colorDark: "#292524",
-                colorLight: "#FFFFFF",
-                correctLevel: QRCode.CorrectLevel.H
-            });
+        // Admin Panel
+        function openAdminPanel() {
+            const isAdmin = currentRole === "admin";
+            document.getElementById("role-badge").textContent = isAdmin ? "Admin" : "Manager";
+            document.getElementById("admin-settings-section").classList.toggle("hidden", !isAdmin);
+            document.getElementById("admin-security-section").classList.toggle("hidden", !isAdmin);
+            document.getElementById("admin-theme-section").classList.toggle("hidden", !isAdmin);
+            document.getElementById("reset-demo-btn").classList.toggle("hidden", !isAdmin);
+
+            document.getElementById("setting-name").value = settings.name;
+            document.getElementById("setting-tagline").value = settings.tagline;
+            document.getElementById("setting-table").value = settings.table;
+            document.getElementById("setting-whatsapp").value = settings.whatsapp;
+            document.getElementById("setting-wifi-name").value = settings.wifiName || "";
+            document.getElementById("setting-wifi-pass").value = settings.wifiPass || "";
+
+            renderAdminItems();
+            if (isAdmin) renderThemeSwatches();
+            document.getElementById("admin-modal").classList.remove("hidden");
         }
 
-        // Admin Panel Helpers
         function renderAdminItems() {
-            const list = document.getElementById("admin-items-list");
             const isAdmin = currentRole === "admin";
-            list.innerHTML = menuItems.map(item => {
-                const isAvailable = item.available !== false;
+            const container = document.getElementById("admin-items-list");
+            container.innerHTML = menuItems.map(item => {
+                const avail = item.available !== false;
                 return `
-                <div class="py-2.5 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${escapeHtml(item.image || FALLBACK_IMAGE)}" alt="" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
-                            class="w-10 h-10 rounded-xl object-cover shrink-0 border border-stone-200 ${isAvailable ? "" : "grayscale opacity-60"}">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-stone-200 rounded-xl p-2.5">
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-stone-800 truncate">${escapeHtml(item.name)}</p>
-                            <p class="text-xs text-stone-500">${escapeHtml(item.category)} • ₹${item.price}</p>
+                            <p class="text-sm font-bold text-stone-900 truncate">${escapeHtml(item.name)} <span class="text-terracotta">₹${item.price}</span></p>
+                            <p class="text-[11px] text-stone-500">${escapeHtml(item.category)} • ${item.veg ? "Veg" : "Non-Veg"}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" data-toggle-stock="${item.id}"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${avail ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">
+                                ${avail ? "In Stock" : "Out of Stock"}
+                            </button>
+                            <button type="button" data-edit="${item.id}" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">Edit</button>
+                            ${isAdmin ? `<button type="button" data-delete="${item.id}" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">Delete</button>` : ""}
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" data-toggle-stock="${item.id}"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
-                                isAvailable
-                                    ? "bg-green-50 hover:bg-green-100 text-green-700 border border-green-200"
-                                    : "bg-stone-100 hover:bg-stone-200 text-stone-600 border border-stone-300"
-                            }">
-                            ${isAvailable ? "In Stock" : "Out of Stock"}
-                        </button>
-                        <button type="button" data-edit="${item.id}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold">Edit</button>
-                        ${isAdmin ? `<button type="button" data-delete="${item.id}" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">Delete</button>` : ""}
-                    </div>
-                </div>
-            `;
+                `;
             }).join("");
 
-            list.querySelectorAll("[data-toggle-stock]").forEach(btn => {
+            container.querySelectorAll("[data-toggle-stock]").forEach(btn => {
                 btn.addEventListener("click", () => {
                     const id = Number(btn.dataset.toggleStock);
-                    const item = menuItems.find(i => i.id === id);
+                    const item = menuItems.find(m => m.id === id);
                     if (!item) return;
-                    item.available = item.available === false;
+                    item.available = item.available === false ? true : false;
                     if (!item.available) {
-                        Object.keys(cart).forEach(k => {
-                            if (parseCartKey(k).itemId === id) delete cart[k];
-                        });
+                        for (const k of Object.keys(cart)) {
+                            if (parseCartKey(k).id === id) delete cart[k];
+                        }
                     }
-                    saveToStorage("qrMenu_items", menuItems);
-                    renderAdminItems();
-                    renderMenu();
-                    renderCartBar();
-                    showToast(item.available ? `${item.name} is now In Stock.` : `${item.name} marked Out of Stock.`);
+                    saveToStorage("qr_menu_items", menuItems);
+                    renderAdminItems(); renderMenu(); renderCartBar();
                 });
             });
-
-            list.querySelectorAll("[data-edit]").forEach(btn => {
+            container.querySelectorAll("[data-edit]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    const item = menuItems.find(i => i.id === Number(btn.dataset.edit));
+                    const item = menuItems.find(m => m.id === Number(btn.dataset.edit));
                     if (!item) return;
+                    document.getElementById("item-form-title").textContent = "Edit Dish";
                     document.getElementById("edit-item-id").value = item.id;
                     document.getElementById("new-item-name").value = item.name;
                     document.getElementById("new-item-price").value = item.price;
                     document.getElementById("new-item-category").value = item.category;
-                    document.getElementById("new-item-veg").value = String(item.veg);
-                    document.getElementById("new-item-image").value = item.image || "";
+                    document.getElementById("new-item-veg").checked = !!item.veg;
                     document.getElementById("new-item-desc").value = item.description || "";
-                    const sizesEnabled = Boolean(item.sizesEnabled);
-                    document.getElementById("new-item-sizes-toggle").checked = sizesEnabled;
-                    document.getElementById("new-item-sizes-fields").classList.toggle("hidden", !sizesEnabled);
-                    document.getElementById("new-item-price-small").value = item.sizes?.Small || "";
-                    document.getElementById("new-item-price-medium").value = item.sizes?.Medium || "";
-                    document.getElementById("new-item-price-big").value = item.sizes?.Big || "";
-                    const preview = document.getElementById("new-item-image-preview");
-                    if (item.image) {
-                        preview.src = item.image;
-                        preview.classList.remove("hidden");
-                    } else {
-                        preview.classList.add("hidden");
-                    }
-                    document.getElementById("submit-item-btn").textContent = "Update Dish";
+                    document.getElementById("new-item-image").value = item.image || "";
+                    const hasSizes = !!(item.sizes && item.sizes.enabled);
+                    document.getElementById("enable-sizes-checkbox").checked = hasSizes;
+                    document.getElementById("sizes-inputs-row").classList.toggle("hidden", !hasSizes);
+                    document.getElementById("size-small-price").value = hasSizes ? (item.sizes.small || "") : "";
+                    document.getElementById("size-medium-price").value = hasSizes ? (item.sizes.medium || "") : "";
+                    document.getElementById("size-big-price").value = hasSizes ? (item.sizes.big || "") : "";
                     document.getElementById("cancel-edit-btn").classList.remove("hidden");
                 });
             });
-
-            list.querySelectorAll("[data-delete]").forEach(btn => {
+            container.querySelectorAll("[data-delete]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    if (currentRole !== "admin") {
-                        showToast("Only Admin can delete dishes.");
-                        return;
-                    }
+                    if (currentRole !== "admin") return;
                     const id = Number(btn.dataset.delete);
-                    menuItems = menuItems.filter(i => i.id !== id);
-                    Object.keys(cart).forEach(k => {
-                        if (parseCartKey(k).itemId === id) delete cart[k];
-                    });
-                    saveToStorage("qrMenu_items", menuItems);
-                    renderAdminItems();
-                    renderMenu();
-                    renderCartBar();
-                    showToast("Dish removed.");
+                    menuItems = menuItems.filter(m => m.id !== id);
+                    saveToStorage("qr_menu_items", menuItems);
+                    renderAdminItems(); renderMenu(); renderCartBar();
+                    showToast("Dish deleted");
                 });
             });
         }
 
         function resetItemForm() {
-            document.getElementById("add-item-form").reset();
+            document.getElementById("item-form-title").textContent = "Add New Dish";
             document.getElementById("edit-item-id").value = "";
-            document.getElementById("new-item-sizes-toggle").checked = false;
-            document.getElementById("new-item-sizes-fields").classList.add("hidden");
+            document.getElementById("new-item-name").value = "";
+            document.getElementById("new-item-price").value = "";
+            document.getElementById("new-item-desc").value = "";
+            document.getElementById("new-item-image").value = "";
+            const fileInput = document.getElementById("new-item-file");
+            if (fileInput) fileInput.value = "";
+            document.getElementById("image-preview-wrap").classList.add("hidden");
             document.getElementById("new-item-image-preview").src = "";
-            document.getElementById("new-item-image-preview").classList.add("hidden");
-            document.getElementById("submit-item-btn").textContent = "+ Add Dish to Menu";
+            document.getElementById("new-item-veg").checked = true;
+            document.getElementById("enable-sizes-checkbox").checked = false;
+            document.getElementById("sizes-inputs-row").classList.add("hidden");
+            document.getElementById("size-small-price").value = "";
+            document.getElementById("size-medium-price").value = "";
+            document.getElementById("size-big-price").value = "";
             document.getElementById("cancel-edit-btn").classList.add("hidden");
         }
-        // Role & Login Helpers
-        function openAdminPanel() {
-            const isAdmin = currentRole === "admin";
-            document.getElementById("role-badge").textContent = isAdmin ? "Admin" : "Manager";
-            document.getElementById("role-badge").className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                isAdmin ? "bg-stone-900 text-amber-300" : "bg-amber-100 text-amber-900"
-            }`;
-            document.getElementById("role-subtitle").textContent = isAdmin
-                ? "Full power: Settings, passwords, delete & menu edit."
-                : "Manager access: Can add, edit & toggle stock only.";
 
-            document.getElementById("admin-settings-section").classList.toggle("hidden", !isAdmin);
-            document.getElementById("admin-security-section").classList.toggle("hidden", !isAdmin);
-            document.getElementById("reset-demo-btn").classList.toggle("hidden", !isAdmin);
-
-            document.getElementById("admin-rest-name").value = settings.name;
-            document.getElementById("admin-table-num").value = settings.table;
-            document.getElementById("admin-tagline").value = settings.tagline;
-            document.getElementById("admin-whatsapp").value = settings.whatsapp;
-            document.getElementById("admin-wifi-name").value = settings.wifiName || "";
-            document.getElementById("admin-wifi-pass").value = settings.wifiPass || "";
-            document.getElementById("admin-pass-input").value = "";
-            document.getElementById("manager-pass-input").value = "";
-
-            renderAdminItems();
-            document.getElementById("admin-modal").classList.remove("hidden");
+        // QR Code Generator
+        function generateQRCode(url) {
+            const container = document.getElementById("qr-code-container");
+            if (!container) return;
+            container.innerHTML = "";
+            new QRCode(container, { text: url, width: 180, height: 180 });
+            const warn = document.getElementById("qr-blob-warning");
+            if (warn) {
+                warn.classList.toggle("hidden", !/^blob:/i.test(url.trim()));
+            }
         }
-
-        function updateLoginRoleButtons() {
-            const isManager = selectedLoginRole === "manager";
-            document.getElementById("role-select-manager").className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                isManager
-                    ? "bg-terracotta text-white border-terracotta"
-                    : "bg-white text-stone-700 border-stone-200 hover:border-orange-300"
-            }`;
-            document.getElementById("role-select-admin").className = `py-2 px-3 rounded-xl text-xs font-bold border transition ${
-                !isManager
-                    ? "bg-stone-900 text-amber-300 border-stone-900"
-                    : "bg-white text-stone-700 border-stone-200 hover:border-orange-300"
-            }`;
-        }
-
-        document.getElementById("role-select-manager").addEventListener("click", () => {
-            selectedLoginRole = "manager";
-            updateLoginRoleButtons();
-        });
-        document.getElementById("role-select-admin").addEventListener("click", () => {
-            selectedLoginRole = "admin";
-            updateLoginRoleButtons();
-        });
-
-        document.getElementById("close-login-btn").addEventListener("click", () => {
-            document.getElementById("login-modal").classList.add("hidden");
-            document.getElementById("login-error").classList.add("hidden");
-            document.getElementById("login-password-input").value = "";
-        });
-
-        document.getElementById("login-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const entered = document.getElementById("login-password-input").value;
-            const expected = selectedLoginRole === "admin" ? settings.adminPassword : settings.managerPassword;
-            if (entered === expected) {
-                currentRole = selectedLoginRole;
-                document.getElementById("login-modal").classList.add("hidden");
-                document.getElementById("login-error").classList.add("hidden");
-                document.getElementById("login-password-input").value = "";
-                openAdminPanel();
-                showToast(`Logged in as ${currentRole === "admin" ? "Admin" : "Manager"}.`);
-            } else {
-                document.getElementById("login-error").classList.remove("hidden");
-            }
-        });
-
-        document.getElementById("logout-btn").addEventListener("click", () => {
-            currentRole = null;
-            document.getElementById("admin-modal").classList.add("hidden");
-            resetItemForm();
-            showToast("Logged out securely.");
-        });
-
-        // Event Listeners: Admin Modal
-        document.getElementById("open-admin-btn").addEventListener("click", () => {
-            if (currentRole) {
-                openAdminPanel();
-            } else {
-                document.getElementById("login-error").classList.add("hidden");
-                document.getElementById("login-password-input").value = "";
-                document.getElementById("login-modal").classList.remove("hidden");
-            }
-        });
-        document.getElementById("close-admin-btn").addEventListener("click", () => {
-            document.getElementById("admin-modal").classList.add("hidden");
-            resetItemForm();
-        });
-        document.getElementById("save-settings-btn").addEventListener("click", () => {
-            if (currentRole !== "admin") return showToast("Only Admin can change restaurant details.");
-            settings.name = document.getElementById("admin-rest-name").value.trim() || DEFAULT_SETTINGS.name;
-            settings.table = document.getElementById("admin-table-num").value.trim() || DEFAULT_SETTINGS.table;
-            settings.tagline = document.getElementById("admin-tagline").value.trim() || DEFAULT_SETTINGS.tagline;
-            settings.whatsapp = document.getElementById("admin-whatsapp").value.trim() || DEFAULT_SETTINGS.whatsapp;
-            settings.wifiName = document.getElementById("admin-wifi-name").value.trim();
-            settings.wifiPass = document.getElementById("admin-wifi-pass").value.trim();
-            saveToStorage("qrMenu_settings", settings);
-            renderHeader();
-            showToast("Restaurant details saved!");
-        });
-
-        document.getElementById("save-passwords-btn").addEventListener("click", () => {
-            if (currentRole !== "admin") return showToast("Only Admin can change passwords.");
-            const newAdminPass = document.getElementById("admin-pass-input").value.trim();
-            const newManagerPass = document.getElementById("manager-pass-input").value.trim();
-            if (!newAdminPass && !newManagerPass) {
-                return showToast("Enter a new Admin or Manager password first.");
-            }
-            if (newAdminPass) settings.adminPassword = newAdminPass;
-            if (newManagerPass) settings.managerPassword = newManagerPass;
-            saveToStorage("qrMenu_settings", settings);
-            document.getElementById("admin-pass-input").value = "";
-            document.getElementById("manager-pass-input").value = "";
-            showToast("Passwords updated successfully!");
-        });
-
-        // Event Listeners: Search & Veg Filter
-        document.getElementById("search-input").addEventListener("input", (e) => {
-            searchQuery = e.target.value;
-            renderMenu();
-        });
-
-        document.getElementById("veg-only-toggle").addEventListener("click", (e) => {
-            vegOnly = !vegOnly;
-            const btn = e.currentTarget;
-            btn.classList.toggle("border-vegGreen", vegOnly);
-            btn.classList.toggle("bg-green-50", vegOnly);
-            btn.classList.toggle("text-green-800", vegOnly);
-            renderMenu();
-        });
-
-        // Event Listeners: Cart Modal
-        document.getElementById("open-cart-btn").addEventListener("click", () => {
-            renderCartModal();
-            document.getElementById("cart-modal").classList.remove("hidden");
-        });
-        document.getElementById("close-cart-btn").addEventListener("click", () => {
-            document.getElementById("cart-modal").classList.add("hidden");
-        });
-
-        function updateOrderTypeButtons() {
-            const dineBtn = document.getElementById("order-type-dinein");
-            const parcelBtn = document.getElementById("order-type-parcel");
-            const isDine = orderType === "Dine-In";
-            dineBtn.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${
-                isDine
-                    ? "bg-terracotta text-white border-terracotta"
-                    : "bg-stone-50 text-stone-700 border-stone-200 hover:border-orange-300"
-            }`;
-            parcelBtn.className = `py-2 px-3 rounded-xl text-xs font-semibold border transition ${
-                !isDine
-                    ? "bg-terracotta text-white border-terracotta"
-                    : "bg-stone-50 text-stone-700 border-stone-200 hover:border-orange-300"
-            }`;
-            document.getElementById("cart-modal-table").textContent = isDine ? settings.table : "Parcel / Takeaway";
-        }
-        document.getElementById("order-type-dinein").addEventListener("click", () => {
-            orderType = "Dine-In";
-            updateOrderTypeButtons();
-        });
-        document.getElementById("order-type-parcel").addEventListener("click", () => {
-            orderType = "Parcel";
-            updateOrderTypeButtons();
-        });
-
-        document.getElementById("copy-order-btn").addEventListener("click", () => {
-            if (getCartTotals().count === 0) return showToast("Your cart is empty.");
-            navigator.clipboard?.writeText(buildOrderMessage()).then(() => {
-                showToast("Order copied to clipboard!");
-            }).catch(() => {
-                showToast("Could not copy order.");
-            });
-        });
-        document.getElementById("whatsapp-order-btn").addEventListener("click", () => {
-            if (getCartTotals().count === 0) return showToast("Your cart is empty.");
-            const phone = (settings.whatsapp || "").replace(/\D/g, "");
-            const url = `https://wa.me/${phone}?text=${encodeURIComponent(buildOrderMessage())}`;
-            window.open(url, "_blank", "noopener,noreferrer");
-        });
-
-        document.getElementById("new-item-sizes-toggle").addEventListener("change", (e) => {
-            document.getElementById("new-item-sizes-fields").classList.toggle("hidden", !e.target.checked);
-        });
-
-        document.getElementById("new-item-image").addEventListener("input", (e) => {
-            const preview = document.getElementById("new-item-image-preview");
-            const val = e.target.value.trim();
-            if (val) {
-                preview.src = val;
-                preview.classList.remove("hidden");
-            } else {
-                preview.classList.add("hidden");
-            }
-        });
-
-        document.getElementById("new-item-image-file").addEventListener("change", (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                document.getElementById("new-item-image").value = reader.result;
-                const preview = document.getElementById("new-item-image-preview");
-                preview.src = reader.result;
-                preview.classList.remove("hidden");
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById("cancel-edit-btn").addEventListener("click", resetItemForm);
-
-        document.getElementById("add-item-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const editId = document.getElementById("edit-item-id").value;
-            const sizesEnabled = document.getElementById("new-item-sizes-toggle").checked;
-            const smallPrice = Number(document.getElementById("new-item-price-small").value) || 0;
-            const mediumPrice = Number(document.getElementById("new-item-price-medium").value) || 0;
-            const bigPrice = Number(document.getElementById("new-item-price-big").value) || 0;
-
-            const payload = {
-                name: document.getElementById("new-item-name").value.trim(),
-                price: Number(document.getElementById("new-item-price").value),
-                category: document.getElementById("new-item-category").value,
-                veg: document.getElementById("new-item-veg").value === "true",
-                image: document.getElementById("new-item-image").value.trim(),
-                description: document.getElementById("new-item-desc").value.trim(),
-                sizesEnabled,
-                sizes: sizesEnabled ? { Small: smallPrice, Medium: mediumPrice, Big: bigPrice } : null
-            };
-
-            if (editId) {
-                const idx = menuItems.findIndex(i => i.id === Number(editId));
-                if (idx !== -1) {
-                    menuItems[idx] = { ...menuItems[idx], ...payload };
-                    showToast("Dish updated!");
-                }
-            } else {
-                menuItems.unshift({ id: Date.now(), available: true, ...payload });
-                showToast("Dish added to menu!");
-            }
-            saveToStorage("qrMenu_items", menuItems);
-            resetItemForm();
-            renderAdminItems();
-            renderMenu();
-        });
-
-        document.getElementById("reset-demo-btn").addEventListener("click", () => {
-            if (currentRole !== "admin") return showToast("Only Admin can reset the menu.");
-            menuItems = DEFAULT_MENU.map(i => ({ ...i }));
-            cart = {};
-            saveToStorage("qrMenu_items", menuItems);
-            renderAdminItems();
-            renderMenu();
-            renderCartBar();
-            showToast("Demo menu restored!");
-        });
 
         function openQRModal() {
-            const urlInput = document.getElementById("qr-url-input");
-            if (!urlInput.value) {
-                const baseUrl = window.location.href.startsWith("http")
-                    ? window.location.href.split("?")[0]
-                    : "https://masalacraftcafe.example/menu";
-                const tableParam = encodeURIComponent(settings.table || "Table 01");
-                urlInput.value = `${baseUrl}?view=customer&table=${tableParam}`;
-            }
+            const baseUrl = window.location.href.split("?")[0];
+            const customerUrl = `${baseUrl}?view=customer&table=${encodeURIComponent(settings.table)}`;
+            document.getElementById("qr-url-input").value = customerUrl;
             document.getElementById("qr-card-name").textContent = settings.name;
             document.getElementById("qr-card-table").textContent = settings.table;
-            generateQRCode(urlInput.value);
+            generateQRCode(customerUrl);
             document.getElementById("qr-modal").classList.remove("hidden");
         }
 
-        document.getElementById("generate-qr-btn").addEventListener("click", () => {
-            generateQRCode(document.getElementById("qr-url-input").value);
-            showToast("QR code updated!");
+        // Event Listeners
+        document.getElementById("search-input").addEventListener("input", e => {
+            searchQuery = e.target.value.trim();
+            renderMenu();
+        });
+        document.getElementById("veg-toggle").addEventListener("click", e => {
+            vegOnly = !vegOnly;
+            e.currentTarget.classList.toggle("bg-green-50", vegOnly);
+            e.currentTarget.classList.toggle("border-vegGreen", vegOnly);
+            e.currentTarget.classList.toggle("text-vegGreen", vegOnly);
+            renderMenu();
+        });
+        document.getElementById("copy-wifi-btn").addEventListener("click", () => {
+            const text = settings.wifiPass || "";
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            temp.remove();
+            showToast("Wi-Fi Password Copied!");
         });
 
-        document.getElementById("download-qr-btn").addEventListener("click", () => {
-            const qrContainer = document.getElementById("qrcode");
-            const canvas = qrContainer.querySelector("canvas");
-            const img = qrContainer.querySelector("img");
-            const dataUrl = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
-            if (!dataUrl) {
-                showToast("QR code not ready yet.");
-                return;
-            }
-            const link = document.createElement("a");
-            link.href = dataUrl;
-            link.download = `${(settings.name || "menu").toLowerCase().replace(/\s+/g, "-")}-qr.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast("QR code downloaded!");
-        });
-
-        document.getElementById("print-qr-btn").addEventListener("click", () => {
-            window.print();
-        });
-
-        document.getElementById("open-qr-btn").addEventListener("click", openQRModal);
-        document.getElementById("close-qr-btn").addEventListener("click", () => {
-            document.getElementById("qr-modal").classList.add("hidden");
-        });
-
-        // Close modals on backdrop click
-        ["cart-modal", "admin-modal", "qr-modal", "login-modal"].forEach(id => {
-            document.getElementById(id).addEventListener("click", (e) => {
-                if (e.target.id === id) {
-                    e.currentTarget.classList.add("hidden");
+        // Login & Admin Events (only attached outside Customer-Only Mode)
+        if (!isCustomerView) {
+            document.getElementById("open-admin-btn").addEventListener("click", () => {
+                if (currentRole) openAdminPanel();
+                else {
+                    document.getElementById("login-error").classList.add("hidden");
+                    document.getElementById("login-password-input").value = "";
+                    document.getElementById("login-modal").classList.remove("hidden");
                 }
             });
+            document.getElementById("close-login-btn").addEventListener("click", () => {
+                document.getElementById("login-modal").classList.add("hidden");
+            });
+            document.getElementById("login-submit-btn").addEventListener("click", () => {
+                const pass = document.getElementById("login-password-input").value;
+                if (pass === settings.adminPassword) {
+                    currentRole = "admin";
+                } else if (pass === settings.managerPassword) {
+                    currentRole = "manager";
+                } else {
+                    document.getElementById("login-error").classList.remove("hidden");
+                    return;
+                }
+                document.getElementById("login-modal").classList.add("hidden");
+                openAdminPanel();
+            });
+            document.getElementById("logout-btn").addEventListener("click", () => {
+                currentRole = null;
+                resetItemForm();
+                document.getElementById("admin-modal").classList.add("hidden");
+                showToast("Logged out");
+            });
+            document.getElementById("close-admin-btn").addEventListener("click", () => {
+                resetItemForm();
+                document.getElementById("admin-modal").classList.add("hidden");
+            });
+            document.getElementById("new-item-file").addEventListener("change", e => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const dataUrl = ev.target.result;
+                    document.getElementById("new-item-image").value = dataUrl;
+                    document.getElementById("new-item-image-preview").src = dataUrl;
+                    document.getElementById("image-preview-wrap").classList.remove("hidden");
+                };
+                reader.readAsDataURL(file);
+            });
+            document.getElementById("new-item-image").addEventListener("input", e => {
+                const val = e.target.value.trim();
+                const wrap = document.getElementById("image-preview-wrap");
+                if (val) {
+                    document.getElementById("new-item-image-preview").src = val;
+                    wrap.classList.remove("hidden");
+                } else {
+                    wrap.classList.add("hidden");
+                }
+            });
+            document.getElementById("clear-image-btn").addEventListener("click", () => {
+                document.getElementById("new-item-image").value = "";
+                document.getElementById("new-item-file").value = "";
+                document.getElementById("new-item-image-preview").src = "";
+                document.getElementById("image-preview-wrap").classList.add("hidden");
+            });
+            document.getElementById("enable-sizes-checkbox").addEventListener("change", e => {
+                document.getElementById("sizes-inputs-row").classList.toggle("hidden", !e.target.checked);
+            });
+            document.getElementById("cancel-edit-btn").addEventListener("click", resetItemForm);
+            document.getElementById("save-item-btn").addEventListener("click", () => {
+                const name = document.getElementById("new-item-name").value.trim();
+                const price = Number(document.getElementById("new-item-price").value);
+                if (!name || !price) { showToast("Enter dish name & price"); return; }
+                const sizesEnabled = document.getElementById("enable-sizes-checkbox").checked;
+                const payload = {
+                    name,
+                    price,
+                    category: document.getElementById("new-item-category").value,
+                    veg: document.getElementById("new-item-veg").checked,
+                    description: document.getElementById("new-item-desc").value.trim(),
+                    image: document.getElementById("new-item-image").value.trim(),
+                    available: true,
+                    sizes: sizesEnabled ? {
+                        enabled: true,
+                        small: Number(document.getElementById("size-small-price").value) || 0,
+                        medium: Number(document.getElementById("size-medium-price").value) || 0,
+                        big: Number(document.getElementById("size-big-price").value) || 0
+                    } : { enabled: false }
+                };
+                const editId = Number(document.getElementById("edit-item-id").value);
+                if (editId) {
+                    const idx = menuItems.findIndex(m => m.id === editId);
+                    if (idx !== -1) menuItems[idx] = { ...menuItems[idx], ...payload };
+                    showToast("Dish updated!");
+                } else {
+                    menuItems.push({ id: Date.now(), ...payload });
+                    showToast("Dish added!");
+                }
+                saveToStorage("qr_menu_items", menuItems);
+                resetItemForm();
+                renderAdminItems();
+                renderMenu();
+            });
+            document.getElementById("save-settings-btn").addEventListener("click", () => {
+                if (currentRole !== "admin") return;
+                settings.name = document.getElementById("setting-name").value.trim() || DEFAULT_SETTINGS.name;
+                settings.tagline = document.getElementById("setting-tagline").value.trim();
+                settings.table = document.getElementById("setting-table").value.trim() || "Table 01";
+                settings.whatsapp = document.getElementById("setting-whatsapp").value.trim();
+                settings.wifiName = document.getElementById("setting-wifi-name").value.trim();
+                settings.wifiPass = document.getElementById("setting-wifi-pass").value.trim();
+                saveToStorage("qr_menu_settings", settings);
+                renderHeader();
+                showToast("Settings saved!");
+            });
+            document.getElementById("save-passwords-btn").addEventListener("click", () => {
+                if (currentRole !== "admin") return;
+                const npAdmin = document.getElementById("new-admin-pass").value.trim();
+                const npMgr = document.getElementById("new-manager-pass").value.trim();
+                if (npAdmin) settings.adminPassword = npAdmin;
+                if (npMgr) settings.managerPassword = npMgr;
+                saveToStorage("qr_menu_settings", settings);
+                document.getElementById("new-admin-pass").value = "";
+                document.getElementById("new-manager-pass").value = "";
+                showToast("Passwords updated!");
+            });
+            document.getElementById("reset-demo-btn").addEventListener("click", () => {
+                if (currentRole !== "admin") return;
+                menuItems = structuredClone(DEFAULT_MENU);
+                saveToStorage("qr_menu_items", menuItems);
+                renderAdminItems(); renderMenu(); renderCartBar();
+                showToast("Demo menu restored");
+            });
+
+            // Theme Studio Events (Admin Only)
+            document.getElementById("download-theme-btn").addEventListener("click", () => {
+                if (currentRole !== "admin") return;
+                const dataStr = JSON.stringify(activeTheme, null, 2);
+                const blob = new Blob([dataStr], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `qr-menu-theme-${(activeTheme.id || "custom").replace(/\s+/g, "-")}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("Theme downloaded!");
+            });
+            document.getElementById("import-theme-file").addEventListener("change", e => {
+                if (currentRole !== "admin") return;
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (!parsed || typeof parsed !== "object" || !parsed.vars) {
+                            showToast("Invalid theme JSON file");
+                            return;
+                        }
+                        applyTheme({
+                            id: parsed.id || "custom",
+                            name: parsed.name || "Custom Theme",
+                            vars: parsed.vars
+                        }, true);
+                        showToast(`Imported theme: ${parsed.name || "Custom Theme"}`);
+                    } catch {
+                        showToast("Could not read theme file");
+                    } finally {
+                        e.target.value = "";
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // QR Modal Events
+            document.getElementById("open-qr-btn").addEventListener("click", openQRModal);
+            document.getElementById("close-qr-btn").addEventListener("click", () => {
+                document.getElementById("qr-modal").classList.add("hidden");
+            });
+            document.getElementById("update-qr-btn").addEventListener("click", () => {
+                generateQRCode(document.getElementById("qr-url-input").value.trim());
+            });
+            document.getElementById("download-qr-btn").addEventListener("click", () => {
+                const canvas = document.querySelector("#qr-code-container canvas");
+                if (!canvas) return;
+                const a = document.createElement("a");
+                a.download = `QR-Menu-${settings.table.replace(/\s+/g, "-")}.png`;
+                a.href = canvas.toDataURL("image/png");
+                a.click();
+            });
+            document.getElementById("print-qr-btn").addEventListener("click", () => window.print());
+        }
+
+        // Backdrop close
+        ["cart-modal", "admin-modal", "qr-modal", "login-modal"].forEach(id => {
+            const modalEl = document.getElementById(id);
+            if (modalEl) {
+                modalEl.addEventListener("click", e => {
+                    if (e.target.id === id) e.currentTarget.classList.add("hidden");
+                });
+            }
         });
 
-        // Initialize App
+        // Initialize
+        applyTheme(activeTheme, false);
         renderHeader();
         renderCategories();
         renderMenu();
