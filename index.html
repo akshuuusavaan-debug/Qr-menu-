@@ -115,8 +115,8 @@
                 <p id="header-tagline" class="text-xs text-stone-500 truncate mt-0.5">Authentic Indian Flavors & Artisan Chai • <span id="header-table" class="font-semibold text-terracotta">Table 04</span></p>
             </div>
 
-            <!-- Admin/Manager Actions (Hidden in Customer QR View) -->
-            <div id="admin-actions" class="flex items-center gap-2 shrink-0">
+            <!-- Admin/Manager Actions (Hidden by default; shown only in Staff Mode) -->
+            <div id="admin-actions" class="hidden flex items-center gap-2 shrink-0">
                 <button id="open-history-btn" type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 text-xs sm:text-sm font-semibold transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -692,10 +692,10 @@
             });
         }
 
-        // URL params & Strict Customer-Only Mode by default
         // URL params & Customer-Only QR Mode
-        // Admin/Manager controls are visible by default; QR code links include ?view=customer
-        // so customers scanning the QR code only see the menu.
+        // Normal link shows Staff controls (History, QR Card, Manage).
+        // When a customer scans the generated QR code (?view=customer), all admin/manager
+        // buttons and modals are completely removed so they can only view the menu and order.
         const urlParams = new URLSearchParams(window.location.search);
         const isCustomerView = urlParams.get("view") === "customer";
         const tableOverride = urlParams.get("table");
@@ -800,6 +800,9 @@
                 const el = document.getElementById(id);
                 if (el) el.remove();
             });
+        } else {
+            const adminActions = document.getElementById("admin-actions");
+            if (adminActions) adminActions.classList.remove("hidden");
         }
 
         function renderHeader() {
