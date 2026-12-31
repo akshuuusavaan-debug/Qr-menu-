@@ -117,6 +117,13 @@
 
             <!-- Admin/Manager Actions (Hidden in Customer QR View) -->
             <div id="admin-actions" class="flex items-center gap-2 shrink-0">
+                <button id="open-history-btn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 text-xs sm:text-sm font-semibold transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="hidden sm:inline">History</span>
+                </button>
                 <button id="open-qr-btn" type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-terracotta border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -387,21 +394,34 @@
                         </div>
                         <span id="active-theme-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-terracotta">Warm Cream</span>
                     </div>
-
                     <div id="theme-swatches-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-
                     <div class="flex flex-wrap gap-2 pt-1">
-                        <button id="download-theme-btn" type="button"
-                            class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition">
-                            Download Theme (.json)
-                        </button>
-                        <label class="px-3.5 py-2 rounded-xl bg-white border border-stone-300 hover:border-terracotta text-stone-800 text-xs font-bold cursor-pointer transition inline-flex items-center">
+                        <button id="download-theme-btn" type="button" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition">Download Theme (.json)</button>
+                        <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-bold cursor-pointer transition">
                             <span>Import Theme (.json)</span>
-                            <input id="import-theme-file" type="file" accept="application/json,.json" class="hidden">
+                            <input id="import-theme-file" type="file" accept=".json,application/json" class="hidden">
                         </label>
                     </div>
                 </section>
             </div>
+        </div>
+    </div>
+
+    <!-- Standalone Order History Modal (Accessible without password lock for Admin & Manager; hidden in Customer QR View) -->
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-stone-900">Order History</h2>
+                    <p class="text-[11px] text-stone-500">Customer ne kya mangwaya, kab mangwaya, aur kitne ka tha.</p>
+                </div>
+                <button id="close-history-btn" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 font-bold">✕</button>
+            </div>
+            <div class="p-4 border-b border-stone-200 bg-stone-50 flex items-center justify-between gap-2">
+                <span id="order-history-summary" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-terracotta">0 Orders • ₹0</span>
+                <button id="clear-order-history-btn" type="button" class="text-xs font-bold text-red-600 hover:underline">Clear History</button>
+            </div>
+            <div id="admin-orders-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
         </div>
     </div>
 
@@ -672,7 +692,10 @@
             });
         }
 
-        // URL params & Customer-Only Mode
+        // URL params & Strict Customer-Only Mode by default
+        // URL params & Customer-Only QR Mode
+        // Admin/Manager controls are visible by default; QR code links include ?view=customer
+        // so customers scanning the QR code only see the menu.
         const urlParams = new URLSearchParams(window.location.search);
         const isCustomerView = urlParams.get("view") === "customer";
         const tableOverride = urlParams.get("table");
@@ -758,6 +781,7 @@
         let settings = loadFromStorage("qr_menu_settings", DEFAULT_SETTINGS);
         let menuItems = loadFromStorage("qr_menu_items", DEFAULT_MENU);
         let activeTheme = loadFromStorage("qr_menu_theme", BUILT_IN_THEMES.warm_cream);
+        let orderHistory = loadFromStorage("qr_menu_order_history", []);
         let cart = {};
         let selectedSizes = {};
         let activeCategory = "All";
@@ -772,7 +796,7 @@
 
         // Strict Customer-Only Mode: remove admin/QR controls from DOM
         if (isCustomerView) {
-            ["admin-actions", "admin-modal", "login-modal", "qr-modal"].forEach(id => {
+            ["admin-actions", "admin-modal", "login-modal", "qr-modal", "history-modal"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.remove();
             });
@@ -1025,6 +1049,76 @@
             return lines.join("\n");
         }
 
+        function saveOrderToHistory(channel) {
+            const { total, entries } = getCartSummary();
+            if (entries.length === 0) return;
+            const notes = document.getElementById("order-notes").value.trim();
+            const now = new Date();
+            const record = {
+                id: Date.now(),
+                timestamp: now.toISOString(),
+                dateTimeText: now.toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true
+                }),
+                orderType,
+                table: orderType === "Parcel" ? "Parcel" : (settings.table || "Table 01"),
+                channel,
+                total,
+                notes,
+                items: entries.map(({ item, sizeLabel, price, qty }) => ({
+                    name: item.name,
+                    size: sizeLabel || "",
+                    qty,
+                    price,
+                    lineTotal: price * qty
+                }))
+            };
+            orderHistory.unshift(record);
+            if (orderHistory.length > 200) orderHistory = orderHistory.slice(0, 200);
+            saveToStorage("qr_menu_order_history", orderHistory);
+        }
+
+        function renderOrderHistory() {
+            const list = document.getElementById("admin-orders-list");
+            const summary = document.getElementById("order-history-summary");
+            if (!list || !summary) return;
+
+            const totalRevenue = orderHistory.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+            summary.textContent = `${orderHistory.length} Order${orderHistory.length === 1 ? "" : "s"} • ₹${totalRevenue}`;
+
+            if (orderHistory.length === 0) {
+                list.innerHTML = `<p class="text-xs text-stone-500 text-center py-4 bg-white rounded-xl border border-stone-200">Abhi tak koi order history nahi hai.</p>`;
+                return;
+            }
+
+            list.innerHTML = orderHistory.map(o => `
+                <div class="bg-white border border-stone-200 rounded-xl p-3 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-terracotta border border-amber-200/60">${escapeHtml(o.orderType)} • ${escapeHtml(o.table)}</span>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">${escapeHtml(o.channel || "Order")}</span>
+                        </div>
+                        <span class="text-sm font-extrabold text-terracotta">₹${Number(o.total) || 0}</span>
+                    </div>
+                    <p class="text-[11px] text-stone-500 font-medium">🕒 ${escapeHtml(o.dateTimeText || "")}</p>
+                    <ul class="text-xs text-stone-800 space-y-0.5 pt-1 border-t border-stone-100">
+                        ${(o.items || []).map(it => `
+                            <li class="flex justify-between gap-2">
+                                <span>• ${it.qty}x ${escapeHtml(it.name)}${it.size ? ` (${escapeHtml(it.size)})` : ""}</span>
+                                <span class="font-semibold text-stone-600 shrink-0">₹${Number(it.lineTotal) || (Number(it.price) * Number(it.qty))}</span>
+                            </li>
+                        `).join("")}
+                    </ul>
+                    ${o.notes ? `<p class="text-[11px] text-stone-500 italic pt-1">Note: ${escapeHtml(o.notes)}</p>` : ""}
+                </div>
+            `).join("");
+        }
+
         // Admin Panel
         function openAdminPanel() {
             const isAdmin = currentRole === "admin";
@@ -1042,7 +1136,9 @@
             document.getElementById("setting-wifi-pass").value = settings.wifiPass || "";
 
             renderAdminItems();
-            if (isAdmin) renderThemeSwatches();
+            if (isAdmin) {
+                renderThemeSwatches();
+            }
             document.getElementById("admin-modal").classList.remove("hidden");
         }
 
@@ -1221,6 +1317,7 @@
                 showToast("Your cart is empty");
                 return;
             }
+            saveOrderToHistory("Copy Order");
             const msg = buildOrderMessage();
             const temp = document.createElement("textarea");
             temp.value = msg;
@@ -1237,6 +1334,7 @@
                 showToast("Your cart is empty");
                 return;
             }
+            saveOrderToHistory("WhatsApp");
             const msg = buildOrderMessage();
             const phone = (settings.whatsapp || "").replace(/\D/g, "");
             const waUrl = phone
@@ -1377,6 +1475,22 @@
                 renderAdminItems(); renderMenu(); renderCartBar();
                 showToast("Demo menu restored");
             });
+            document.getElementById("clear-order-history-btn").addEventListener("click", () => {
+                orderHistory = [];
+                saveToStorage("qr_menu_order_history", orderHistory);
+                renderOrderHistory();
+                showToast("Order history cleared");
+            });
+
+            // Standalone Order History Modal Events (No password lock)
+            document.getElementById("open-history-btn").addEventListener("click", () => {
+                orderHistory = loadFromStorage("qr_menu_order_history", []);
+                renderOrderHistory();
+                document.getElementById("history-modal").classList.remove("hidden");
+            });
+            document.getElementById("close-history-btn").addEventListener("click", () => {
+                document.getElementById("history-modal").classList.add("hidden");
+            });
 
             // Theme Studio Events (Admin Only)
             document.getElementById("download-theme-btn").addEventListener("click", () => {
@@ -1438,7 +1552,7 @@
         }
 
         // Backdrop close
-        ["cart-modal", "admin-modal", "qr-modal", "login-modal"].forEach(id => {
+        ["cart-modal", "admin-modal", "qr-modal", "login-modal", "history-modal"].forEach(id => {
             const modalEl = document.getElementById(id);
             if (modalEl) {
                 modalEl.addEventListener("click", e => {
