@@ -116,7 +116,8 @@
             </div>
 
             <!-- Admin/Manager Actions (Hidden by default; shown only in Staff Mode) -->
-            <div id="admin-actions" class="hidden flex items-center gap-2 shrink-0">
+            <div id="admin-controls"class="hidden flex item-center gap-2">
+            
                 <button id="open-history-btn" type="button"
                     class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 text-xs sm:text-sm font-semibold transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -862,7 +863,7 @@
             // Also block right-click inspect shortcut feel & ensure zero staff state
             currentRole = null;
         } else {
-            const adminActions = document.getElementById("admin-actions");
+            const admin-controls' = document.getElementById("admin-actions");
             if (adminActions) adminActions.classList.remove("hidden");
         }
 
