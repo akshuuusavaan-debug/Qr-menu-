@@ -116,17 +116,16 @@
             </div>
 
             <!-- Admin/Manager Actions (Hidden by default; shown only in Staff Mode) -->
-            <div id="admin-controls"class=" flex item-center gap-2">
-            
+            <div id="admin-actions" class="hidden flex items-center gap-2 shrink-0">
                 <button id="open-history-btn" type="button"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 text-xs sm:text-sm font-semibold transition active:scale-95">
+                    class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 text-xs sm:text-sm font-semibold transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span class="hidden sm:inline">History</span>
                 </button>
                 <button id="open-qr-btn" type="button"
-                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-terracotta border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95">
+                    class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-terracotta border border-amber-200 text-xs sm:text-sm font-semibold transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm12 4h.01M16 16h.01M20 16h.01M20 20h.01M16 20h4v-4"/>
                     </svg>
@@ -849,6 +848,14 @@
         let searchQuery = "";
         let orderType = "Dine-In";
         let currentRole = null; // null | "manager" | "admin"
+        let isAdmin = false; // true only when Admin is logged in
+
+        function syncAdminHeaderButtons() {
+            const historyBtn = document.getElementById("open-history-btn");
+            const qrBtn = document.getElementById("open-qr-btn");
+            if (historyBtn) historyBtn.classList.toggle("hidden", !isAdmin);
+            if (qrBtn) qrBtn.classList.toggle("hidden", !isAdmin);
+        }
 
         if (tableOverride) {
             settings.table = tableOverride;
@@ -863,7 +870,7 @@
             // Also block right-click inspect shortcut feel & ensure zero staff state
             currentRole = null;
         } else {
-            const admin-controls' = document.getElementById("admin-actions");
+            const adminActions = document.getElementById("admin-actions");
             if (adminActions) adminActions.classList.remove("hidden");
         }
 
@@ -1219,10 +1226,9 @@
 
             renderAdminItems();
             if (isAdmin) {
-                document.getElementByld('admin-controls').classList.remove('hidden');
                 renderThemeSwatches();
-            } document dot get element by id ('admin-controls').classlist.remove('hidden');
-        
+            }
+            document.getElementById("admin-modal").classList.remove("hidden");
         }
 
         function renderAdminItems() {
@@ -1459,17 +1465,22 @@
                 const pass = document.getElementById("login-password-input").value;
                 if (pass === settings.adminPassword) {
                     currentRole = "admin";
+                    isAdmin = true;
                 } else if (pass === settings.managerPassword) {
                     currentRole = "manager";
+                    isAdmin = false;
                 } else {
                     document.getElementById("login-error").classList.remove("hidden");
                     return;
                 }
+                syncAdminHeaderButtons();
                 document.getElementById("login-modal").classList.add("hidden");
                 openAdminPanel();
             });
             document.getElementById("logout-btn").addEventListener("click", () => {
                 currentRole = null;
+                isAdmin = false;
+                syncAdminHeaderButtons();
                 resetItemForm();
                 document.getElementById("admin-modal").classList.add("hidden");
                 showToast("Logged out");
@@ -1600,83 +1611,12 @@
                 };
                 reader.readAsText(file);
             });
-            document.getElementById("save-passwords-btn").addEventListener("click", () => {
-                if (currentRole !== "admin") return;
-                const npAdmin = document.getElementById("new-admin-pass").value.trim();
-                const npMgr = document.getElementById("new-manager-pass").value.trim();
-                if (npAdmin) settings.adminPassword = npAdmin;
-                if (npMgr) settings.managerPassword = npMgr;
-                saveToStorage("qr_menu_settings", settings);
-                document.getElementById("new-admin-pass").value = "";
-                document.getElementById("new-manager-pass").value = "";
-                showToast("Passwords updated!");
-            });
-            document.getElementById("reset-demo-btn").addEventListener("click", () => {
-                if (currentRole !== "admin") return;
-                menuItems = structuredClone(DEFAULT_MENU);
-                saveToStorage("qr_menu_items", menuItems);
-                renderAdminItems(); renderMenu(); renderCartBar();
-                showToast("Demo menu restored");
-            });
-            document.getElementById("clear-order-history-btn").addEventListener("click", () => {
-                orderHistory = [];
-                saveToStorage("qr_menu_order_history", orderHistory);
-                renderOrderHistory();
-                showToast("Order history cleared");
-            });
 
-            // Standalone Order History Modal Events (No password lock)
-            document.getElementById("open-history-btn").addEventListener("click", () => {
-                orderHistory = loadFromStorage("qr_menu_order_history", []);
-                renderOrderHistory();
-                document.getElementById("history-modal").classList.remove("hidden");
+            // QR Modal Events (Admin Only)
+            document.getElementById("open-qr-btn").addEventListener("click", () => {
+                if (!isAdmin) return;
+                openQRModal();
             });
-            document.getElementById("close-history-btn").addEventListener("click", () => {
-                document.getElementById("history-modal").classList.add("hidden");
-            });
-
-            // Theme Studio Events (Admin Only)
-            document.getElementById("download-theme-btn").addEventListener("click", () => {
-                if (currentRole !== "admin") return;
-                const dataStr = JSON.stringify(activeTheme, null, 2);
-                const blob = new Blob([dataStr], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = `qr-menu-theme-${(activeTheme.id || "custom").replace(/\s+/g, "-")}.json`;
-                a.click();
-                URL.revokeObjectURL(url);
-                showToast("Theme downloaded!");
-            });
-            document.getElementById("import-theme-file").addEventListener("change", e => {
-                if (currentRole !== "admin") return;
-                const file = e.target.files && e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    try {
-                        const parsed = JSON.parse(ev.target.result);
-                        if (!parsed || typeof parsed !== "object" || !parsed.vars) {
-                            showToast("Invalid theme JSON file");
-                            return;
-                        }
-                        applyTheme({
-                            id: parsed.id || "custom",
-                            name: parsed.name || "Custom Theme",
-                            vars: parsed.vars
-                        }, true);
-                        showToast(`Imported theme: ${parsed.name || "Custom Theme"}`);
-                    } catch {
-                        showToast("Could not read theme file");
-                    } finally {
-                        e.target.value = "";
-                    }
-                };
-                reader.readAsText(file);
-            });
-
-            // QR Modal Events
-            document.getElementById("open-qr-btn").addEventListener("click", openQRModal);
             document.getElementById("close-qr-btn").addEventListener("click", () => {
                 document.getElementById("qr-modal").classList.add("hidden");
             });
